@@ -23,6 +23,19 @@ private:
     Style style;
 };
 
+class AnalogButtonLookAndFeel : public juce::LookAndFeel_V4
+{
+public:
+    void drawButtonBackground(juce::Graphics& g, juce::Button& button,
+                              const juce::Colour& backgroundColour,
+                              bool shouldDrawButtonAsHighlighted,
+                              bool shouldDrawButtonAsDown) override;
+
+    void drawButtonText(juce::Graphics& g, juce::TextButton& button,
+                        bool shouldDrawButtonAsHighlighted,
+                        bool shouldDrawButtonAsDown) override;
+};
+
 class PjesProEqAudioProcessorEditor : public juce::AudioProcessorEditor,
                                      public juce::Timer
 {
@@ -49,6 +62,7 @@ private:
 
     AnalogKnobLookAndFeel blueKnobLnf { AnalogKnobLookAndFeel::Style::BlueAnalog };
     AnalogKnobLookAndFeel blackLitKnobLnf { AnalogKnobLookAndFeel::Style::BlackLit };
+    AnalogButtonLookAndFeel analogButtonLnf;
 
     juce::Rectangle<int> topBarBounds;
     juce::Rectangle<int> leftMeterBounds;
@@ -74,10 +88,11 @@ private:
     juce::Slider qKnob;
     juce::Slider scaleKnob;
 
-    // Tiny floating band editor knobs (FREQ, GAIN, Q)
+    // Tiny floating band editor knobs (FREQ, GAIN, Q) + per-band filter type
     juce::Slider cardFreqKnob;
     juce::Slider cardGainKnob;
     juce::Slider cardQKnob;
+    juce::ComboBox cardFilterTypeBox;
 
     juce::TextButton cardPowerButton { "P" };
     juce::TextButton cardSoloButton { "S" };
@@ -118,6 +133,7 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> cardGainAttach;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> cardQAttach;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> activeTypeAttach;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> activeCardTypeAttach;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> activeBypassAttach;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> activeSoloAttach;
 
@@ -127,6 +143,7 @@ private:
     bool draggingInspectorCard = false;
     int cardChannelRouting = 0;
     int phaseModeIndex = 0;
+    float animPhase = 0.0f;
     juce::Point<int> cardDragOffset { 0, 0 };
     juce::Point<float> customCardTopLeft { -1.0f, -1.0f };
     float curveScalePercent = 100.0f;
