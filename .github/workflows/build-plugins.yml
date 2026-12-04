@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-macos:
-    runs-on: macos-13
+    runs-on: macos-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -18,13 +18,19 @@ jobs:
       - name: Build VST3 and AU targets
         run: cmake --build build-mac --config Release -j$(sysctl -n hw.ncpu)
 
+      - name: List built macOS plugin bundles
+        run: find build-mac -maxdepth 6 \( -name "*.vst3" -o -name "*.component" \) -print
+
       - name: Upload macOS Plugin Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: PjesProEq-macOS
+          if-no-files-found: warn
           path: |
-            build-mac/PjesProEq_artefacts/Release/VST3/*.vst3
-            build-mac/PjesProEq_artefacts/Release/AU/*.component
+            build-mac/**/*Release*/VST3/*.vst3
+            build-mac/**/VST3/*.vst3
+            build-mac/**/*Release*/AU/*.component
+            build-mac/**/AU/*.component
 
   build-windows:
     runs-on: windows-latest
@@ -38,8 +44,15 @@ jobs:
       - name: Build VST3 target
         run: cmake --build build-win --config Release
 
+      - name: List built Windows plugin bundles
+        shell: pwsh
+        run: Get-ChildItem -Path build-win -Recurse -Filter "*.vst3" -Directory | Select-Object -ExpandProperty FullName
+
       - name: Upload Windows Plugin Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: PjesProEq-Windows
-          path: build-win/PjesProEq_artefacts/Release/VST3/*.vst3
+          if-no-files-found: warn
+          path: |
+            build-win/**/*Release*/VST3/*.vst3
+            build-win/**/VST3/*.vst3
