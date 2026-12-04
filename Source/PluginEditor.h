@@ -39,6 +39,7 @@ public:
     void mouseDown(const juce::MouseEvent&) override;
     void mouseDrag(const juce::MouseEvent&) override;
     void mouseUp(const juce::MouseEvent&) override;
+    void mouseDoubleClick(const juce::MouseEvent&) override;
 
 private:
     static constexpr int defaultWidth = 1080;
@@ -54,7 +55,6 @@ private:
     juce::Rectangle<int> rightMeterBounds;
     juce::Rectangle<int> graphBounds;
     juce::Rectangle<int> inspectorCardBounds;
-    juce::Rectangle<int> inspectorCloseBounds;
     juce::Rectangle<int> bottomBarBounds;
 
     juce::ComboBox presetBox;
@@ -74,13 +74,17 @@ private:
     juce::Slider qKnob;
     juce::Slider scaleKnob;
 
-    // Floating curved-rectangle card sliders: Freq, Gain, Q, Ratio, Knee, Release
-    juce::Slider cardFreqSlider;
-    juce::Slider cardGainSlider;
-    juce::Slider cardQSlider;
-    juce::Slider cardRatioSlider;
-    juce::Slider cardKneeSlider;
-    juce::Slider cardReleaseSlider;
+    // Tiny floating band editor knobs (FREQ, GAIN, Q)
+    juce::Slider cardFreqKnob;
+    juce::Slider cardGainKnob;
+    juce::Slider cardQKnob;
+
+    juce::TextButton cardPowerButton { "P" };
+    juce::TextButton cardSoloButton { "S" };
+    juce::TextButton cardCloseButton { "X" };
+    juce::TextButton cardShapeButton { "~" };
+    juce::TextButton cardChannelButton { "ST" };
+    juce::TextButton settingsGearButton { "*" };
 
     juce::TextButton globalBypassButton { "BYPASS" };
     juce::TextButton autoGainButton { "AUTO" };
@@ -95,6 +99,10 @@ private:
     juce::TextButton channelModeButton { "STEREO" };
     juce::TextButton oledModeButton { "OLED" };
 
+    juce::TextButton zeroLatButton { "ZERO LAT" };
+    juce::TextButton naturalPhaseButton { "NATURAL" };
+    juce::TextButton linearPhaseButton { "LINEAR" };
+
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> inputAttach;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> outputAttach;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> bypassAttach;
@@ -106,21 +114,19 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> activeFreqAttach;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> activeGainAttach;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> activeQAttach;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> cardFreqAttach;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> cardGainAttach;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> cardQAttach;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> activeTypeAttach;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> activeBypassAttach;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> activeSoloAttach;
 
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> cardFreqAttach;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> cardGainAttach;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> cardQAttach;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> cardRatioAttach;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> cardKneeAttach;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> cardReleaseAttach;
-
-    int selectedBandIndex = 0; // 0..7 (Band 1..8)
+    int selectedBandIndex = 0;
     int draggedBandIndex = -1;
-    bool showInspectorCard = true;
+    bool showInspectorCard = false;
     bool draggingInspectorCard = false;
+    int cardChannelRouting = 0;
+    int phaseModeIndex = 0;
     juce::Point<int> cardDragOffset { 0, 0 };
     juce::Point<float> customCardTopLeft { -1.0f, -1.0f };
     float curveScalePercent = 100.0f;
@@ -130,11 +136,14 @@ private:
 
     std::array<float, DspEngine::numSpectrumBins> preSpectrum {};
     std::array<float, DspEngine::numSpectrumBins> postSpectrum {};
+    std::array<float, DspEngine::numSpectrumBins> peakHoldSpectrum {};
 
     void rebuildPresetList();
     void attachSelectedBandControls();
     void layoutInspectorCard();
+    void setPhaseMode(int modeIdx);
     int hitTestBandNode(juce::Point<float> pt) const;
+    int findInactiveBandIndex() const;
     float freqToX(double freqHz) const;
     double xToFreq(float x) const;
     float gainToY(double gainDb) const;
