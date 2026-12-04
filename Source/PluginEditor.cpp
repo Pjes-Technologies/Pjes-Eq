@@ -23,10 +23,10 @@ void configureMiniSlider(juce::Slider& s, const juce::String& suffix)
     s.setTextBoxStyle(juce::Slider::TextBoxRight, false, 44, 13);
     if (suffix.isNotEmpty())
         s.setTextValueSuffix(suffix);
-    s.setColour(juce::Slider::trackColourId, juce::Colour(0xff2563eb));
+    s.setColour(juce::Slider::trackColourId, juce::Colour(0xff3b82f6));
     s.setColour(juce::Slider::backgroundColourId, juce::Colour(0xff111620));
-    s.setColour(juce::Slider::thumbColourId, juce::Colour(0xffe2e8f0));
-    s.setColour(juce::Slider::textBoxTextColourId, juce::Colour(0xffcbd5e1));
+    s.setColour(juce::Slider::thumbColourId, juce::Colour(0xfff8fafc));
+    s.setColour(juce::Slider::textBoxTextColourId, juce::Colour(0xffe2e8f0));
     s.setColour(juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
 }
 }
@@ -51,24 +51,24 @@ void AnalogKnobLookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, in
             const float t = static_cast<float>(i) / static_cast<float>(numTicks - 1);
             const float tickAngle = rotaryStartAngle + t * (rotaryEndAngle - rotaryStartAngle);
             const float innerR = radius + 2.2f;
-            const float outerR = radius + 5.2f;
-            g.setColour(juce::Colour(0xff475569));
+            const float outerR = radius + 5.0f;
+            g.setColour(juce::Colour(0xff64748b));
             g.drawLine(centreX + innerR * std::sin(tickAngle), centreY - innerR * std::cos(tickAngle),
                        centreX + outerR * std::sin(tickAngle), centreY - outerR * std::cos(tickAngle), 1.1f);
         }
     }
 
-    g.setColour(juce::Colour(0xbb000000));
-    g.fillEllipse(centreX - radius + 1.4f, centreY - radius + 2.2f, radius * 2.0f, radius * 2.0f);
+    g.setColour(juce::Colour(0xcc000000));
+    g.fillEllipse(centreX - radius + 1.5f, centreY - radius + 2.5f, radius * 2.0f, radius * 2.0f);
 
     if (style == Style::BlueAnalog)
     {
-        juce::ColourGradient capGrad(juce::Colour(0xff60a5fa), centreX - radius * 0.4f, centreY - radius * 0.5f,
-                                     juce::Colour(0xff1d4ed8), centreX + radius * 0.5f, centreY + radius * 0.6f, true);
+        juce::ColourGradient capGrad(juce::Colour(0xff93c5fd), centreX - radius * 0.4f, centreY - radius * 0.5f,
+                                     juce::Colour(0xff1e40af), centreX + radius * 0.5f, centreY + radius * 0.6f, true);
         g.setGradientFill(capGrad);
         g.fillEllipse(centreX - radius, centreY - radius, radius * 2.0f, radius * 2.0f);
 
-        g.setColour(juce::Colour(0xffbfdbfe).withAlpha(0.75f));
+        g.setColour(juce::Colour(0xffdbeafe).withAlpha(0.85f));
         g.drawEllipse(centreX - radius + 0.8f, centreY - radius + 0.8f, (radius - 0.8f) * 2.0f, (radius - 0.8f) * 2.0f, 1.3f);
 
         const float innerR = radius * 0.72f;
@@ -82,13 +82,13 @@ void AnalogKnobLookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, in
     }
     else
     {
-        juce::ColourGradient rimGrad(juce::Colour(0xffcbd5e1), centreX - radius * 0.5f, centreY - radius * 0.5f,
+        juce::ColourGradient rimGrad(juce::Colour(0xffe2e8f0), centreX - radius * 0.5f, centreY - radius * 0.5f,
                                      juce::Colour(0xff475569), centreX + radius * 0.5f, centreY + radius * 0.6f, true);
         g.setGradientFill(rimGrad);
         g.fillEllipse(centreX - radius, centreY - radius, radius * 2.0f, radius * 2.0f);
 
         const float bodyR = radius * 0.84f;
-        juce::ColourGradient bodyGrad(juce::Colour(0xff272d37), centreX - bodyR * 0.4f, centreY - bodyR * 0.5f,
+        juce::ColourGradient bodyGrad(juce::Colour(0xff2d3544), centreX - bodyR * 0.4f, centreY - bodyR * 0.5f,
                                       juce::Colour(0xff0b0e14), centreX + bodyR * 0.5f, centreY + bodyR * 0.6f, true);
         g.setGradientFill(bodyGrad);
         g.fillEllipse(centreX - bodyR, centreY - bodyR, bodyR * 2.0f, bodyR * 2.0f);
@@ -97,15 +97,14 @@ void AnalogKnobLookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, in
         g.setColour(juce::Colour(0xff131720));
         g.fillEllipse(centreX - innerR, centreY - innerR, innerR * 2.0f, innerR * 2.0f);
 
-        const juce::Colour lightCol = juce::Colour(0xffe2e8f0);
         const float lightDist = bodyR * 0.74f;
         const float lx = centreX + lightDist * std::sin(angle);
         const float ly = centreY - lightDist * std::cos(angle);
 
-        g.setColour(juce::Colour(0x4438bdf8));
-        g.fillEllipse(lx - 4.2f, ly - 4.2f, 8.4f, 8.4f);
-        g.setColour(lightCol);
-        g.fillEllipse(lx - 2.3f, ly - 2.3f, 4.6f, 4.6f);
+        g.setColour(juce::Colour(0x5538bdf8));
+        g.fillEllipse(lx - 4.5f, ly - 4.5f, 9.0f, 9.0f);
+        g.setColour(juce::Colour(0xfff1f5f9));
+        g.fillEllipse(lx - 2.4f, ly - 2.4f, 4.8f, 4.8f);
         g.setColour(juce::Colours::white);
         g.fillEllipse(lx - 1.0f, ly - 1.0f, 2.0f, 2.0f);
     }
@@ -116,33 +115,44 @@ void AnalogButtonLookAndFeel::drawButtonBackground(juce::Graphics& g, juce::Butt
                                                    bool shouldDrawButtonAsHighlighted,
                                                    bool shouldDrawButtonAsDown)
 {
-    auto r = button.getLocalBounds().toFloat().reduced(0.5f);
-    const float cr = 4.0f;
+    auto outer = button.getLocalBounds().toFloat().reduced(0.5f);
+    const float cr = 5.0f;
     const bool active = button.getToggleState() || shouldDrawButtonAsDown;
 
-    g.setColour(juce::Colour(0xff07090d));
-    g.fillRoundedRectangle(r, cr);
+    // Grounded outer shadow + recessed bezel well
+    g.setColour(juce::Colour(0xb0000000));
+    g.fillRoundedRectangle(outer.translated(0.0f, 1.5f), cr);
 
-    auto cap = r.reduced(1.4f);
-    if (active)
-        cap = cap.translated(0.0f, 0.7f);
+    g.setColour(juce::Colour(0xff06080c));
+    g.fillRoundedRectangle(outer, cr);
+    g.setColour(juce::Colour(0xff384357));
+    g.drawRoundedRectangle(outer, cr, 1.0f);
+
+    // Raised hardware button cap
+    auto cap = outer.reduced(1.8f);
+    if (!active)
+        cap = cap.withTrimmedBottom(1.6f);
+    else
+        cap = cap.translated(0.0f, 1.2f).withTrimmedBottom(0.6f);
 
     juce::Colour topCol = active
-        ? juce::Colour(0xff1e293b)
-        : (shouldDrawButtonAsHighlighted ? juce::Colour(0xff222936) : juce::Colour(0xff181d26));
+        ? juce::Colour(0xff2563eb)
+        : (shouldDrawButtonAsHighlighted ? juce::Colour(0xff333f54) : juce::Colour(0xff252d3c));
     juce::Colour botCol = active
-        ? juce::Colour(0xff0f141d)
-        : juce::Colour(0xff0c1016);
+        ? juce::Colour(0xff1d4ed8)
+        : (shouldDrawButtonAsHighlighted ? juce::Colour(0xff1e2634) : juce::Colour(0xff151b26));
 
     juce::ColourGradient grad(topCol, cap.getX(), cap.getY(), botCol, cap.getX(), cap.getBottom(), false);
     g.setGradientFill(grad);
-    g.fillRoundedRectangle(cap, cr - 0.8f);
+    g.fillRoundedRectangle(cap, cr - 1.0f);
 
-    g.setColour(active ? juce::Colour(0x4438bdf8) : juce::Colour(0x28ffffff));
+    // Top bevel highlight
+    g.setColour(active ? juce::Colour(0x88bfdbfe) : juce::Colour(0x48ffffff));
     g.drawHorizontalLine(juce::roundToInt(cap.getY() + 1.0f), cap.getX() + 2.5f, cap.getRight() - 2.5f);
 
-    g.setColour(active ? juce::Colour(0xff38bdf8).withAlpha(0.75f) : juce::Colour(0xff2c3545));
-    g.drawRoundedRectangle(cap, cr - 0.8f, 1.0f);
+    // Crisp cap border
+    g.setColour(active ? juce::Colour(0xff93c5fd) : juce::Colour(0xff475569));
+    g.drawRoundedRectangle(cap, cr - 1.0f, 1.1f);
 }
 
 void AnalogButtonLookAndFeel::drawButtonText(juce::Graphics& g, juce::TextButton& button,
@@ -154,9 +164,9 @@ void AnalogButtonLookAndFeel::drawButtonText(juce::Graphics& g, juce::TextButton
 
     const bool hasLed = button.getClickingTogglesState() && textArea.getWidth() >= 48;
     if (hasLed)
-        textArea = textArea.withTrimmedLeft(12);
+        textArea = textArea.withTrimmedLeft(13);
 
-    g.setColour(button.getToggleState() ? juce::Colours::white : juce::Colour(0xffcbd5e1));
+    g.setColour(button.getToggleState() ? juce::Colours::white : juce::Colour(0xfff1f5f9));
     g.setFont(juce::FontOptions(10.0f, juce::Font::bold));
     g.drawFittedText(button.getButtonText(), textArea, juce::Justification::centred, 1);
 }
@@ -167,11 +177,16 @@ PjesProEqAudioProcessorEditor::PjesProEqAudioProcessorEditor(PjesProEqAudioProce
 {
     setSize(defaultWidth, defaultHeight);
     setResizable(true, true);
-    setResizeLimits(920, 660, 1920, 1200);
+    setResizeLimits(720, 500, 1600, 1100);
     setWantsKeyboardFocus(true);
     setLookAndFeel(&analogButtonLnf);
 
     peakHoldSpectrum.fill(-90.0f);
+
+    // Start fresh with default 1-8 band state each time the EQ window opens
+    audioProcessor.presetManager.resetToFlat();
+    selectedBandIndex = 0;
+    showInspectorCard = false;
 
     addAndMakeVisible(presetBox);
     rebuildPresetList();
@@ -393,11 +408,11 @@ PjesProEqAudioProcessorEditor::PjesProEqAudioProcessorEditor(PjesProEqAudioProce
         addAndMakeVisible(s);
     };
 
-    setupRotary(inputKnob, silverRimKnobLnf, " dB", 62, 16);
-    setupRotary(outputKnob, silverRimKnobLnf, " dB", 62, 16);
-    setupRotary(freqKnob, blueKnobLnf, " Hz", 62, 16);
-    setupRotary(gainKnob, blueKnobLnf, " dB", 62, 16);
-    setupRotary(qKnob, blueKnobLnf, {}, 62, 16);
+    setupRotary(inputKnob, silverRimKnobLnf, " dB", 58, 15);
+    setupRotary(outputKnob, silverRimKnobLnf, " dB", 58, 15);
+    setupRotary(freqKnob, blueKnobLnf, " Hz", 58, 15);
+    setupRotary(gainKnob, blueKnobLnf, " dB", 58, 15);
+    setupRotary(qKnob, blueKnobLnf, {}, 58, 15);
 
     setupRotary(cardFreqKnob, blueKnobLnf, " Hz", 58, 13);
     setupRotary(cardGainKnob, blueKnobLnf, " dB", 54, 13);
@@ -405,7 +420,7 @@ PjesProEqAudioProcessorEditor::PjesProEqAudioProcessorEditor(PjesProEqAudioProce
 
     scaleKnob.setLookAndFeel(&silverRimKnobLnf);
     scaleKnob.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
-    scaleKnob.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 52, 16);
+    scaleKnob.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 50, 15);
     scaleKnob.setRange(50.0, 200.0, 1.0);
     scaleKnob.setValue(100.0, juce::dontSendNotification);
     scaleKnob.setDoubleClickReturnValue(true, 100.0);
@@ -546,7 +561,7 @@ void PjesProEqAudioProcessorEditor::layoutInspectorCard()
     const int cardH = 176;
 
     int x = graphBounds.getX() + (graphBounds.getWidth() - cardW) * 56 / 100;
-    int y = graphBounds.getBottom() - cardH - 22;
+    int y = graphBounds.getBottom() - cardH - 20;
 
     if (customCardTopLeft.x >= 0.0f && customCardTopLeft.y >= 0.0f)
     {
@@ -616,83 +631,83 @@ void PjesProEqAudioProcessorEditor::resized()
 {
     auto area = getLocalBounds();
     topBarBounds = area.removeFromTop(34);
-    bottomBarBounds = area.removeFromBottom(116);
+    bottomBarBounds = area.removeFromBottom(108);
 
-    auto leftCol = area.removeFromLeft(64);
-    auto rightCol = area.removeFromRight(64);
+    auto leftCol = area.removeFromLeft(56);
+    auto rightCol = area.removeFromRight(56);
     graphBounds = area.reduced(4, 2);
 
-    const int sideKnobH = 88;
+    const int sideKnobH = 82;
     inputKnob.setBounds(leftCol.removeFromBottom(sideKnobH).reduced(2, 2));
-    leftMeterBounds = leftCol.reduced(5, 4);
+    leftMeterBounds = leftCol.reduced(4, 3);
 
     outputKnob.setBounds(rightCol.removeFromBottom(sideKnobH).reduced(2, 2));
-    rightMeterBounds = rightCol.reduced(5, 4);
+    rightMeterBounds = rightCol.reduced(4, 3);
 
     layoutInspectorCard();
 
-    auto topRow = topBarBounds.reduced(165, 5);
-    presetBox.setBounds(topRow.removeFromLeft(165));
-    topRow.removeFromLeft(5);
-    savePresetButton.setBounds(topRow.removeFromLeft(50));
+    auto topRow = topBarBounds.withTrimmedLeft(128).withTrimmedRight(104).reduced(0, 5);
+    presetBox.setBounds(topRow.removeFromLeft(140));
     topRow.removeFromLeft(4);
-    resetFlatButton.setBounds(topRow.removeFromLeft(44));
-    topRow.removeFromLeft(8);
-    slotAButton.setBounds(topRow.removeFromLeft(28));
+    savePresetButton.setBounds(topRow.removeFromLeft(46));
     topRow.removeFromLeft(3);
-    slotBButton.setBounds(topRow.removeFromLeft(28));
-    topRow.removeFromLeft(3);
-    abToggleButton.setBounds(topRow.removeFromLeft(36));
-    topRow.removeFromLeft(8);
-    undoButton.setBounds(topRow.removeFromLeft(46));
-    topRow.removeFromLeft(3);
-    redoButton.setBounds(topRow.removeFromLeft(46));
-    topRow.removeFromLeft(8);
-    aiBalanceButton.setBounds(topRow.removeFromLeft(78));
+    resetFlatButton.setBounds(topRow.removeFromLeft(40));
+    topRow.removeFromLeft(6);
+    slotAButton.setBounds(topRow.removeFromLeft(24));
+    topRow.removeFromLeft(2);
+    slotBButton.setBounds(topRow.removeFromLeft(24));
+    topRow.removeFromLeft(2);
+    abToggleButton.setBounds(topRow.removeFromLeft(32));
+    topRow.removeFromLeft(6);
+    undoButton.setBounds(topRow.removeFromLeft(42));
+    topRow.removeFromLeft(2);
+    redoButton.setBounds(topRow.removeFromLeft(42));
+    topRow.removeFromLeft(6);
+    aiBalanceButton.setBounds(topRow.removeFromLeft(72));
 
-    auto bot = bottomBarBounds.reduced(70, 8).withTrimmedTop(10);
+    auto bot = bottomBarBounds.reduced(56, 6).withTrimmedTop(10);
 
-    auto midLeft = bot.removeFromLeft(226);
+    auto midLeft = bot.removeFromLeft(216);
     auto topToggles = midLeft.removeFromTop(26);
-    globalBypassButton.setBounds(topToggles.removeFromLeft(68));
-    topToggles.removeFromLeft(5);
-    autoGainButton.setBounds(topToggles.removeFromLeft(58));
-    topToggles.removeFromLeft(5);
-    resonanceButton.setBounds(topToggles.removeFromLeft(54));
+    globalBypassButton.setBounds(topToggles.removeFromLeft(66));
+    topToggles.removeFromLeft(4);
+    autoGainButton.setBounds(topToggles.removeFromLeft(54));
+    topToggles.removeFromLeft(4);
+    resonanceButton.setBounds(topToggles.removeFromLeft(50));
 
-    auto botLeftRow = midLeft.removeFromTop(28).withTrimmedTop(4);
-    scaleKnob.setBounds(botLeftRow.removeFromLeft(56));
-    botLeftRow.removeFromLeft(6);
-    prevBandButton.setBounds(botLeftRow.removeFromLeft(28));
-    botLeftRow.removeFromLeft(4);
-    nextBandButton.setBounds(botLeftRow.removeFromLeft(28));
-    botLeftRow.removeFromLeft(6);
-    sibilanceButton.setBounds(botLeftRow.removeFromLeft(76));
+    auto botLeftRow = midLeft.removeFromTop(26).withTrimmedTop(3);
+    scaleKnob.setBounds(botLeftRow.removeFromLeft(50));
+    botLeftRow.removeFromLeft(5);
+    prevBandButton.setBounds(botLeftRow.removeFromLeft(26));
+    botLeftRow.removeFromLeft(3);
+    nextBandButton.setBounds(botLeftRow.removeFromLeft(26));
+    botLeftRow.removeFromLeft(5);
+    sibilanceButton.setBounds(botLeftRow.removeFromLeft(74));
 
-    const int knobGroupW = 248;
+    const int knobGroupW = 228;
     const int knobGroupX = (getWidth() - knobGroupW) / 2;
-    const int knobTop = bottomBarBounds.getY() + 18;
-    const int knobH = 88;
-    freqKnob.setBounds(knobGroupX, knobTop, 78, knobH);
-    gainKnob.setBounds(knobGroupX + 85, knobTop, 78, knobH);
-    qKnob.setBounds(knobGroupX + 170, knobTop, 78, knobH);
+    const int knobTop = bottomBarBounds.getY() + 16;
+    const int knobH = 84;
+    freqKnob.setBounds(knobGroupX, knobTop, 72, knobH);
+    gainKnob.setBounds(knobGroupX + 78, knobTop, 72, knobH);
+    qKnob.setBounds(knobGroupX + 156, knobTop, 72, knobH);
 
-    auto rightArea = bottomBarBounds.removeFromRight(290).reduced(6, 12);
+    auto rightArea = bottomBarBounds.removeFromRight(258).reduced(4, 10);
     auto phaseRow = rightArea.removeFromTop(26);
-    zeroLatButton.setBounds(phaseRow.removeFromLeft(76));
-    phaseRow.removeFromLeft(5);
-    naturalPhaseButton.setBounds(phaseRow.removeFromLeft(76));
-    phaseRow.removeFromLeft(5);
-    linearPhaseButton.setBounds(phaseRow.removeFromLeft(70));
+    zeroLatButton.setBounds(phaseRow.removeFromLeft(68));
+    phaseRow.removeFromLeft(4);
+    naturalPhaseButton.setBounds(phaseRow.removeFromLeft(68));
+    phaseRow.removeFromLeft(4);
+    linearPhaseButton.setBounds(phaseRow.removeFromLeft(64));
 
-    auto modeRow = rightArea.removeFromTop(28).withTrimmedTop(4);
-    filterTypeBox.setBounds(modeRow.removeFromLeft(88));
-    modeRow.removeFromLeft(5);
-    spectrumModeBox.setBounds(modeRow.removeFromLeft(88));
-    modeRow.removeFromLeft(5);
-    channelModeButton.setBounds(modeRow.removeFromLeft(64));
+    auto modeRow = rightArea.removeFromTop(26).withTrimmedTop(3);
+    filterTypeBox.setBounds(modeRow.removeFromLeft(80));
+    modeRow.removeFromLeft(4);
+    spectrumModeBox.setBounds(modeRow.removeFromLeft(80));
+    modeRow.removeFromLeft(4);
+    channelModeButton.setBounds(modeRow.removeFromLeft(60));
 
-    settingsGearButton.setBounds(getWidth() - 28, getHeight() - 24, 20, 20);
+    settingsGearButton.setBounds(getWidth() - 26, getHeight() - 22, 18, 18);
 }
 
 void PjesProEqAudioProcessorEditor::timerCallback()
@@ -775,11 +790,8 @@ int PjesProEqAudioProcessorEditor::hitTestBandNode(juce::Point<float> pt) const
     for (int i = 0; i < PjesProEqAudioProcessor::numBands; ++i)
     {
         const auto& bp = audioProcessor.bands[static_cast<size_t>(i)];
-        const bool bypassed = bp.bypass != nullptr ? (bp.bypass->load() > 0.5f) : false;
         const double f = bp.freq != nullptr ? static_cast<double>(bp.freq->load()) : 1000.0;
-        const double g = bypassed
-            ? (bp.gain != nullptr ? static_cast<double>(bp.gain->load()) : 0.0)
-            : evaluateTotalCurveDb(f);
+        const double g = bp.gain != nullptr ? static_cast<double>(bp.gain->load()) : 0.0;
         const juce::Point<float> nodePt(freqToX(f), gainToY(g));
         if (nodePt.getDistanceFrom(pt) <= 13.0f)
             return i;
@@ -1105,12 +1117,12 @@ void PjesProEqAudioProcessorEditor::drawSegmentedMeter(juce::Graphics& g, juce::
 {
     g.setColour(juce::Colour(0xff0d1015));
     g.fillRoundedRectangle(bounds.toFloat(), 4.0f);
-    g.setColour(juce::Colour(0xff232933));
+    g.setColour(juce::Colour(0xff273040));
     g.drawRoundedRectangle(bounds.toFloat().reduced(0.5f), 4.0f, 1.0f);
 
-    g.setColour(juce::Colour(0xffe2e8f0));
-    g.setFont(juce::FontOptions(11.0f, juce::Font::bold));
-    g.drawText(title, bounds.getX(), bounds.getY() + 3, bounds.getWidth(), 15, juce::Justification::centred);
+    g.setColour(juce::Colour(0xfff1f5f9));
+    g.setFont(juce::FontOptions(10.5f, juce::Font::bold));
+    g.drawText(title, bounds.getX(), bounds.getY() + 3, bounds.getWidth(), 14, juce::Justification::centred);
 
     const float dbL = peakL > 1.0e-5f ? juce::Decibels::gainToDecibels(peakL, -48.0f) : -48.0f;
     const float dbR = peakR > 1.0e-5f ? juce::Decibels::gainToDecibels(peakR, -48.0f) : -48.0f;
@@ -1122,14 +1134,14 @@ void PjesProEqAudioProcessorEditor::drawSegmentedMeter(juce::Graphics& g, juce::
     const float hNormL = juce::jlimit(0.0f, 1.0f, (hDbL + 48.0f) / 48.0f);
     const float hNormR = juce::jlimit(0.0f, 1.0f, (hDbR + 48.0f) / 48.0f);
 
-    const int topPad = 22;
+    const int topPad = 20;
     const int botPad = 14;
-    const int meterH = juce::jmax(24, bounds.getHeight() - topPad - botPad);
-    const int numSegs = 32;
-    const float segGap = 1.6f;
+    const int meterH = juce::jmax(20, bounds.getHeight() - topPad - botPad);
+    const int numSegs = 28;
+    const float segGap = 1.5f;
     const float segH = juce::jmax(2.0f, (static_cast<float>(meterH) - segGap * (numSegs - 1)) / numSegs);
 
-    const int barW = 8;
+    const int barW = 7;
     const int leftBarX = bounds.getCentreX() - barW - 2;
     const int rightBarX = bounds.getCentreX() + 2;
 
@@ -1159,42 +1171,20 @@ void PjesProEqAudioProcessorEditor::drawSegmentedMeter(juce::Graphics& g, juce::
     g.fillRect(static_cast<float>(leftBarX), holdYL, static_cast<float>(barW), 1.6f);
     g.fillRect(static_cast<float>(rightBarX), holdYR, static_cast<float>(barW), 1.6f);
 
-    const float dbs[] = { 0.0f, -6.0f, -12.0f, -18.0f, -24.0f, -36.0f, -48.0f };
-    g.setFont(juce::FontOptions(8.5f));
-    g.setColour(juce::Colour(0xff94a3b8));
-    for (float dbVal : dbs)
-    {
-        const float fNorm = juce::jlimit(0.0f, 1.0f, (dbVal + 48.0f) / 48.0f);
-        const int ty = juce::roundToInt(static_cast<float>(topPad + meterH) - fNorm * static_cast<float>(meterH));
-        g.drawText(juce::String(static_cast<int>(dbVal)), bounds.getX() + 2, ty - 6, 22, 12, juce::Justification::left);
-    }
-
-    g.setColour(clipped ? juce::Colour(0xffef4444) : juce::Colour(0xff64748b));
-    g.setFont(juce::FontOptions(9.5f));
-    g.drawText(clipped ? "CLIP" : "0dB", bounds.getX(), bounds.getBottom() - 13, bounds.getWidth(), 12, juce::Justification::centred);
+    g.setColour(clipped ? juce::Colour(0xffef4444) : juce::Colour(0xff94a3b8));
+    g.setFont(juce::FontOptions(9.0f, juce::Font::bold));
+    g.drawText(clipped ? "CLIP" : "dBFS", bounds.getX(), bounds.getBottom() - 13, bounds.getWidth(), 12, juce::Justification::centred);
 }
 
 void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juce::Rectangle<int> area)
 {
-    juce::ColourGradient wellGrad(juce::Colour(0xff070a0f), static_cast<float>(area.getX()), static_cast<float>(area.getY()),
-                                   juce::Colour(0xff101622), static_cast<float>(area.getX()), static_cast<float>(area.getBottom()), false);
+    juce::ColourGradient wellGrad(juce::Colour(0xff060911), static_cast<float>(area.getX()), static_cast<float>(area.getY()),
+                                   juce::Colour(0xff0f172a), static_cast<float>(area.getX()), static_cast<float>(area.getBottom()), false);
     g.setGradientFill(wellGrad);
     g.fillRoundedRectangle(area.toFloat(), 6.0f);
 
-    const int depthSlices = 5;
-    for (int s = 1; s <= depthSlices; ++s)
-    {
-        const float t = static_cast<float>(s) / static_cast<float>(depthSlices + 1);
-        const float ySlice = static_cast<float>(area.getY()) + t * static_cast<float>(area.getHeight() - 18);
-        g.setColour(juce::Colour(0x0938bdf8));
-        g.drawHorizontalLine(juce::roundToInt(ySlice), static_cast<float>(area.getX() + 8), static_cast<float>(area.getRight() - 8));
-    }
-
-    g.setColour(juce::Colour(0xff1e2530));
+    g.setColour(juce::Colour(0xff232c3d));
     g.drawRoundedRectangle(area.toFloat().reduced(0.5f), 6.0f, 1.0f);
-
-    g.setColour(juce::Colour(0x26ffffff));
-    g.drawHorizontalLine(area.getY() + 1, static_cast<float>(area.getX() + 6), static_cast<float>(area.getRight() - 6));
 
     const double gridFreqs[] = { 30.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0 };
     g.setFont(juce::FontOptions(10.0f));
@@ -1202,18 +1192,18 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
     {
         const float x = freqToX(f);
         const bool major = std::abs(f - 100.0) < 0.1 || std::abs(f - 1000.0) < 0.1 || std::abs(f - 10000.0) < 0.1;
-        g.setColour(major ? juce::Colour(0xff232b38) : juce::Colour(0xff151a22));
+        g.setColour(major ? juce::Colour(0xff273246) : juce::Colour(0xff161d2b));
         g.drawVerticalLine(static_cast<int>(std::round(x)), static_cast<float>(area.getY() + 2), static_cast<float>(area.getBottom() - 16));
 
         if (major)
         {
             juce::String lbl = f >= 1000.0 ? (juce::String(juce::roundToInt(f / 1000.0)) + "k") : juce::String(juce::roundToInt(f));
-            g.setColour(juce::Colour(0xff7c8ba1));
+            g.setColour(juce::Colour(0xff94a3b8));
             g.drawText(lbl, static_cast<int>(x) - 16, area.getBottom() - 15, 32, 14, juce::Justification::centred);
         }
     }
 
-    const double gridDbs[] = { -18.0, -12.0, -6.0, 0.0, 6.0, 12.0, 18.0 };
+    const double gridDbs[] = { -12.0, -6.0, 0.0, 6.0, 9.0 };
     g.setFont(juce::FontOptions(9.5f));
     for (double db : gridDbs)
     {
@@ -1221,11 +1211,11 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
         if (y >= area.getY() + 4 && y <= area.getBottom() - 18)
         {
             const bool isZero = std::abs(db) < 0.01;
-            g.setColour(isZero ? juce::Colour(0xff475569) : juce::Colour(0xff151a22));
+            g.setColour(isZero ? juce::Colour(0xff475569) : juce::Colour(0xff161d2b));
             g.drawHorizontalLine(static_cast<int>(std::round(y)), static_cast<float>(area.getX() + 2), static_cast<float>(area.getRight() - 2));
             if (!isZero)
             {
-                g.setColour(juce::Colour(0xff64748b));
+                g.setColour(juce::Colour(0xff94a3b8));
                 const juce::String dbStr = (db > 0.0 ? "+" : "") + juce::String(static_cast<int>(db));
                 g.drawText(dbStr, area.getX() + 8, static_cast<int>(y) - 7, 28, 14, juce::Justification::left);
             }
@@ -1237,7 +1227,6 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
     const double fs = audioProcessor.getDspSampleRate() > 1000.0 ? audioProcessor.getDspSampleRate() : 44100.0;
     const int bins = DspEngine::numSpectrumBins;
     const float zeroY = gainToY(0.0);
-    const float pulse = 0.90f + 0.10f * std::sin(animPhase);
 
     auto sampleSmoothedDb = [&](const std::array<float, DspEngine::numSpectrumBins>& src, double targetFreq) -> float
     {
@@ -1252,53 +1241,54 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
         return maxDb;
     };
 
-    auto drawSmoothedSpec = [&](const std::array<float, DspEngine::numSpectrumBins>& src,
-                                juce::Colour strokeCol, juce::Colour topFillCol, bool drawFill, float depthShift)
+    auto drawColorfulSpec = [&](const std::array<float, DspEngine::numSpectrumBins>& src,
+                                float strokeAlpha, float fillAlpha, bool drawFill)
     {
         juce::Path p;
         const int numCurvePts = 220;
         for (int i = 0; i <= numCurvePts; ++i)
         {
             const float normX = static_cast<float>(i) / static_cast<float>(numCurvePts);
-            const float x = static_cast<float>(area.getX()) + normX * static_cast<float>(area.getWidth()) + depthShift;
-            const double f = xToFreq(static_cast<float>(area.getX()) + normX * static_cast<float>(area.getWidth()));
+            const float x = static_cast<float>(area.getX()) + normX * static_cast<float>(area.getWidth());
+            const double f = xToFreq(x);
             const float dbVal = sampleSmoothedDb(src, f);
             const float normDb = juce::jlimit(0.0f, 1.0f, (dbVal + 85.0f) / 85.0f);
-            const float y = static_cast<float>(area.getBottom() - 16) - normDb * static_cast<float>(area.getHeight() - 32) - std::abs(depthShift) * 0.5f;
+            const float y = static_cast<float>(area.getBottom() - 16) - normDb * static_cast<float>(area.getHeight() - 32);
             if (i == 0) p.startNewSubPath(x, y);
             else p.lineTo(x, y);
         }
 
+        juce::ColourGradient horizSpec(juce::Colour(0xff22d3ee).withAlpha(strokeAlpha), static_cast<float>(area.getX()), 0.0f,
+                                       juce::Colour(0xfff43f5e).withAlpha(strokeAlpha), static_cast<float>(area.getRight()), 0.0f, false);
+        horizSpec.addColour(0.28, juce::Colour(0xff38bdf8).withAlpha(strokeAlpha));
+        horizSpec.addColour(0.55, juce::Colour(0xffa855f7).withAlpha(strokeAlpha));
+        horizSpec.addColour(0.80, juce::Colour(0xfff59e0b).withAlpha(strokeAlpha));
+
         if (drawFill)
         {
             juce::Path fillPath(p);
-            fillPath.lineTo(static_cast<float>(area.getRight() - 2) + depthShift, static_cast<float>(area.getBottom() - 16));
-            fillPath.lineTo(static_cast<float>(area.getX() + 2) + depthShift, static_cast<float>(area.getBottom() - 16));
+            fillPath.lineTo(static_cast<float>(area.getRight() - 2), static_cast<float>(area.getBottom() - 16));
+            fillPath.lineTo(static_cast<float>(area.getX() + 2), static_cast<float>(area.getBottom() - 16));
             fillPath.closeSubPath();
 
-            juce::ColourGradient specGrad(topFillCol.withMultipliedAlpha(pulse), static_cast<float>(area.getX()), static_cast<float>(area.getY() + 10),
-                                          topFillCol.withAlpha(0.01f), static_cast<float>(area.getX()), static_cast<float>(area.getBottom() - 16), false);
-            g.setGradientFill(specGrad);
+            juce::ColourGradient gradFill(juce::Colour(0xff38bdf8).withAlpha(fillAlpha), static_cast<float>(area.getX()), static_cast<float>(area.getY() + 10),
+                                          juce::Colour(0xffa855f7).withAlpha(fillAlpha * 0.25f), static_cast<float>(area.getX() + area.getWidth() * 0.6f), static_cast<float>(area.getBottom() - 16), false);
+            g.setGradientFill(gradFill);
             g.fillPath(fillPath);
         }
 
-        g.setColour(strokeCol.withMultipliedAlpha(pulse));
-        g.strokePath(p, juce::PathStrokeType(1.35f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        g.setGradientFill(horizSpec);
+        g.strokePath(p, juce::PathStrokeType(1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
     };
 
     if (specMode == 0 || specMode == 1)
-    {
-        drawSmoothedSpec(preSpectrum, juce::Colour(0x3864748b), juce::Colour(0x16475569), true, -4.0f);
-        drawSmoothedSpec(preSpectrum, juce::Colour(0x6694a3b8), juce::Colour(0x2664748b), true, 0.0f);
-    }
+        drawColorfulSpec(preSpectrum, 0.50f, 0.12f, true);
     if (specMode == 0 || specMode == 2)
-    {
-        drawSmoothedSpec(postSpectrum, juce::Colour(0x400284c7), juce::Colour(0x1e0284c7), true, 4.0f);
-        drawSmoothedSpec(postSpectrum, juce::Colour(0xdc38bdf8), juce::Colour(0x4638bdf8), true, 0.0f);
-    }
+        drawColorfulSpec(postSpectrum, 0.92f, 0.26f, true);
 
-    drawSmoothedSpec(peakHoldSpectrum, juce::Colour(0x58e2e8f0), juce::Colours::transparentBlack, false, 0.0f);
+    drawColorfulSpec(peakHoldSpectrum, 0.45f, 0.0f, false);
 
+    // Individual color-coded band response curves
     const int numPts = 200;
     for (int b = 0; b < PjesProEqAudioProcessor::numBands; ++b)
     {
@@ -1321,14 +1311,15 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
         shaded.lineTo(static_cast<float>(area.getRight()), zeroY);
         shaded.lineTo(static_cast<float>(area.getX()), zeroY);
         shaded.closeSubPath();
-        g.setColour(bp.colour.withAlpha(b == selectedBandIndex ? 0.22f : 0.10f));
+        g.setColour(bp.colour.withAlpha(b == selectedBandIndex ? 0.25f : 0.12f));
         g.fillPath(shaded);
 
-        g.setColour(bp.colour.withAlpha(b == selectedBandIndex ? 0.92f : 0.55f));
-        g.strokePath(bpPath, juce::PathStrokeType(b == selectedBandIndex ? 2.1f : 1.3f,
+        g.setColour(bp.colour.withAlpha(b == selectedBandIndex ? 0.96f : 0.65f));
+        g.strokePath(bpPath, juce::PathStrokeType(b == selectedBandIndex ? 2.2f : 1.4f,
                                                   juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
     }
 
+    // Combined response curve
     juce::Path totalPath;
     for (int i = 0; i <= numPts; ++i)
     {
@@ -1338,40 +1329,35 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
         if (i == 0) totalPath.startNewSubPath(x, y);
         else totalPath.lineTo(x, y);
     }
-    g.setColour(juce::Colour(0x40e2e8f0));
-    g.strokePath(totalPath, juce::PathStrokeType(4.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-    g.setColour(juce::Colour(0xfff1f5f9));
-    g.strokePath(totalPath, juce::PathStrokeType(2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    g.setColour(juce::Colour(0x5538bdf8));
+    g.strokePath(totalPath, juce::PathStrokeType(4.4f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    g.setColour(juce::Colours::white);
+    g.strokePath(totalPath, juce::PathStrokeType(2.1f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
+    // Only band nodes 1-8
     for (int b = 0; b < PjesProEqAudioProcessor::numBands; ++b)
     {
         const auto& bp = audioProcessor.bands[static_cast<size_t>(b)];
         const bool bypassed = bp.bypass != nullptr ? (bp.bypass->load() > 0.5f) : false;
         const double f = bp.freq != nullptr ? static_cast<double>(bp.freq->load()) : 1000.0;
-        const double gDb = bypassed
-            ? (bp.gain != nullptr ? static_cast<double>(bp.gain->load()) : 0.0)
-            : evaluateTotalCurveDb(f);
+        const double gDb = bp.gain != nullptr ? static_cast<double>(bp.gain->load()) : 0.0;
         const float cx = freqToX(f);
         const float cy = gainToY(gDb);
         const bool isSelected = (b == selectedBandIndex);
 
-        const float r = isSelected ? 10.5f : 7.5f;
-        g.setColour(bypassed ? juce::Colour(0xff334155) : bp.colour.withAlpha(isSelected ? 0.34f : 0.20f));
-        g.fillEllipse(cx - r * 1.55f, cy - r * 1.55f, r * 3.1f, r * 3.1f);
+        const float r = isSelected ? 10.5f : 8.0f;
+        g.setColour(bypassed ? juce::Colour(0xff334155) : bp.colour.withAlpha(isSelected ? 0.36f : 0.22f));
+        g.fillEllipse(cx - r * 1.5f, cy - r * 1.5f, r * 3.0f, r * 3.0f);
 
         g.setColour(bypassed ? juce::Colour(0xff475569) : bp.colour);
         g.fillEllipse(cx - r, cy - r, r * 2.0f, r * 2.0f);
 
         g.setColour(isSelected ? juce::Colours::white : juce::Colour(0xff090c11));
-        g.drawEllipse(cx - r, cy - r, r * 2.0f, r * 2.0f, isSelected ? 2.2f : 1.25f);
-
-        juce::String badge = juce::String(b + 1);
-        if (b == 0) badge = "M";
-        else if (b == 1) badge = "S";
+        g.drawEllipse(cx - r, cy - r, r * 2.0f, r * 2.0f, isSelected ? 2.2f : 1.3f);
 
         g.setColour(juce::Colours::white);
         g.setFont(juce::FontOptions(9.5f, juce::Font::bold));
-        g.drawText(badge, static_cast<int>(cx - r), static_cast<int>(cy - r),
+        g.drawText(juce::String(b + 1), static_cast<int>(cx - r), static_cast<int>(cy - r),
                    juce::roundToInt(r * 2.0f), juce::roundToInt(r * 2.0f), juce::Justification::centred);
     }
 
@@ -1381,9 +1367,9 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
         const float selQ = sbp.q != nullptr ? sbp.q->load() : 1.0f;
         const juce::String hoverText = formatFreqLabel(hoverFreqHz) + "  "
             + (hoverGainDb >= 0.0 ? "+" : "") + juce::String(hoverGainDb, 1) + " dB  Q " + juce::String(selQ, 2);
-        g.setColour(juce::Colour(0xd80f141d));
+        g.setColour(juce::Colour(0xe00f172a));
         g.fillRoundedRectangle(static_cast<float>(area.getRight() - 196), static_cast<float>(area.getY() + 8), 186.0f, 20.0f, 4.0f);
-        g.setColour(juce::Colour(0xffe2e8f0));
+        g.setColour(juce::Colour(0xfff8fafc));
         g.setFont(juce::FontOptions(10.0f, juce::Font::bold));
         g.drawText(hoverText, area.getRight() - 194, area.getY() + 8, 182, 20, juce::Justification::centred);
     }
@@ -1395,20 +1381,20 @@ void PjesProEqAudioProcessorEditor::drawInspectorCard(juce::Graphics& g, juce::R
     const juce::Colour bandCol = bp.colour;
     const float cornerR = 10.0f;
 
-    g.setColour(juce::Colour(0x88000000));
+    g.setColour(juce::Colour(0x99000000));
     g.fillRoundedRectangle(card.toFloat().translated(0.0f, 3.0f), cornerR);
 
-    juce::ColourGradient cardGrad(juce::Colour(0xff141923).interpolatedWith(bandCol, 0.20f),
+    juce::ColourGradient cardGrad(juce::Colour(0xff141923).interpolatedWith(bandCol, 0.22f),
                                    static_cast<float>(card.getX()), static_cast<float>(card.getY()),
                                    juce::Colour(0xff0d1118).interpolatedWith(bandCol, 0.12f),
                                    static_cast<float>(card.getX()), static_cast<float>(card.getBottom()), false);
     g.setGradientFill(cardGrad);
     g.fillRoundedRectangle(card.toFloat(), cornerR);
 
-    g.setColour(bandCol.withAlpha(0.88f));
+    g.setColour(bandCol.withAlpha(0.90f));
     g.drawRoundedRectangle(card.toFloat().reduced(0.6f), cornerR, 1.4f);
 
-    g.setColour(juce::Colour(0xffe2e8f0));
+    g.setColour(juce::Colour(0xfff1f5f9));
     g.setFont(juce::FontOptions(10.0f, juce::Font::bold));
     const double fVal = bp.freq != nullptr ? static_cast<double>(bp.freq->load()) : 1000.0;
     const double gVal = bp.gain != nullptr ? static_cast<double>(bp.gain->load()) : 0.0;
@@ -1416,7 +1402,7 @@ void PjesProEqAudioProcessorEditor::drawInspectorCard(juce::Graphics& g, juce::R
     g.drawText(formatFreqLabel(fVal) + "   " + (gVal >= 0.0 ? "+" : "") + juce::String(gVal, 1) + " dB   Q " + juce::String(qVal, 2),
                card.getX() + 10, card.getY() + 27, card.getWidth() - 20, 14, juce::Justification::left);
 
-    g.setColour(juce::Colour(0xffcbd5e1));
+    g.setColour(juce::Colour(0xffe2e8f0));
     g.setFont(juce::FontOptions(9.0f, juce::Font::bold));
     g.drawText("FREQ", cardFreqKnob.getX(), cardFreqKnob.getY() - 11, cardFreqKnob.getWidth(), 11, juce::Justification::centred);
     g.drawText("GAIN", cardGainKnob.getX(), cardGainKnob.getY() - 11, cardGainKnob.getWidth(), 11, juce::Justification::centred);
@@ -1432,31 +1418,31 @@ void PjesProEqAudioProcessorEditor::drawInspectorCard(juce::Graphics& g, juce::R
     g.fillRect(compX, grBarY, compW, 8);
     g.setColour(juce::Colour(0xfff59e0b));
     g.fillRect(compX, grBarY, juce::roundToInt(grNorm * compW), 8);
-    g.setColour(juce::Colour(0xff334155));
+    g.setColour(juce::Colour(0xff475569));
     g.drawRect(compX, grBarY, compW, 8, 1);
 }
 
 void PjesProEqAudioProcessorEditor::paint(juce::Graphics& g)
 {
     const bool oled = audioProcessor.oledModeParam == nullptr || audioProcessor.oledModeParam->load() > 0.5f;
-    g.fillAll(oled ? juce::Colour(0xff0b0d11) : juce::Colour(0xff141820));
+    g.fillAll(oled ? juce::Colour(0xff090b10) : juce::Colour(0xff141820));
 
-    g.setColour(juce::Colour(0xff11141a));
+    g.setColour(juce::Colour(0xff121620));
     g.fillRect(topBarBounds);
-    g.setColour(juce::Colour(0xff232933));
+    g.setColour(juce::Colour(0xff2a3346));
     g.drawHorizontalLine(topBarBounds.getBottom() - 1, 0.0f, static_cast<float>(getWidth()));
 
     g.setColour(juce::Colours::white);
-    g.setFont(juce::FontOptions(15.0f, juce::Font::bold));
-    g.drawText("PJES PRO EQ", 12, topBarBounds.getY(), 150, topBarBounds.getHeight(), juce::Justification::centredLeft);
-
-    const int brandRightX = getWidth() - 12;
-    g.setColour(juce::Colours::white);
     g.setFont(juce::FontOptions(14.0f, juce::Font::bold));
-    g.drawText("pjes-eq", brandRightX - 78, topBarBounds.getY(), 78, topBarBounds.getHeight(), juce::Justification::centredRight);
+    g.drawText("PJES PRO EQ", 12, topBarBounds.getY(), 120, topBarBounds.getHeight(), juce::Justification::centredLeft);
+
+    const int brandRightX = getWidth() - 10;
+    g.setColour(juce::Colours::white);
+    g.setFont(juce::FontOptions(13.0f, juce::Font::bold));
+    g.drawText("pjes-eq", brandRightX - 72, topBarBounds.getY(), 72, topBarBounds.getHeight(), juce::Justification::centredRight);
     g.setColour(juce::Colour(0xff38bdf8));
-    g.drawLine(static_cast<float>(brandRightX - 96), static_cast<float>(topBarBounds.getCentreY()),
-               static_cast<float>(brandRightX - 82), static_cast<float>(topBarBounds.getCentreY()), 1.8f);
+    g.drawLine(static_cast<float>(brandRightX - 88), static_cast<float>(topBarBounds.getCentreY()),
+               static_cast<float>(brandRightX - 76), static_cast<float>(topBarBounds.getCentreY()), 1.8f);
 
     drawSegmentedMeter(g, leftMeterBounds,
                        audioProcessor.getInputPeakL(), audioProcessor.getInputPeakR(),
@@ -1472,9 +1458,9 @@ void PjesProEqAudioProcessorEditor::paint(juce::Graphics& g)
     if (showInspectorCard)
         drawInspectorCard(g, inspectorCardBounds);
 
-    g.setColour(juce::Colour(0xff101318));
+    g.setColour(juce::Colour(0xff11151f));
     g.fillRect(bottomBarBounds);
-    g.setColour(juce::Colour(0xff232933));
+    g.setColour(juce::Colour(0xff2a3346));
     g.drawHorizontalLine(bottomBarBounds.getY(), 0.0f, static_cast<float>(getWidth()));
 
     const auto& bp = audioProcessor.bands[static_cast<size_t>(selectedBandIndex)];
@@ -1485,22 +1471,22 @@ void PjesProEqAudioProcessorEditor::paint(juce::Graphics& g)
 
     g.setColour(juce::Colour(0xff38bdf8));
     g.setFont(juce::FontOptions(10.0f, juce::Font::bold));
-    g.drawText(bandHeader, (getWidth() - 250) / 2, bottomBarBounds.getY() + 3, 250, 14, juce::Justification::centred);
+    g.drawText(bandHeader, (getWidth() - 230) / 2, bottomBarBounds.getY() + 2, 230, 13, juce::Justification::centred);
 
-    const int knobGroupW = 248;
+    const int knobGroupW = 228;
     const int knobGroupX = (getWidth() - knobGroupW) / 2;
-    g.setColour(juce::Colour(0xffcbd5e1));
+    g.setColour(juce::Colour(0xffe2e8f0));
     g.setFont(juce::FontOptions(9.5f, juce::Font::bold));
-    g.drawText("FREQ", knobGroupX, bottomBarBounds.getY() + 14, 78, 12, juce::Justification::centred);
-    g.drawText("GAIN", knobGroupX + 85, bottomBarBounds.getY() + 14, 78, 12, juce::Justification::centred);
-    g.drawText("Q", knobGroupX + 170, bottomBarBounds.getY() + 14, 78, 12, juce::Justification::centred);
+    g.drawText("FREQ", knobGroupX, bottomBarBounds.getY() + 13, 72, 11, juce::Justification::centred);
+    g.drawText("GAIN", knobGroupX + 78, bottomBarBounds.getY() + 13, 72, 11, juce::Justification::centred);
+    g.drawText("Q", knobGroupX + 156, bottomBarBounds.getY() + 13, 72, 11, juce::Justification::centred);
 
-    g.drawText("INPUT", inputKnob.getX(), inputKnob.getY() - 10, inputKnob.getWidth(), 12, juce::Justification::centred);
-    g.drawText("OUTPUT", outputKnob.getX(), outputKnob.getY() - 10, outputKnob.getWidth(), 12, juce::Justification::centred);
+    g.drawText("INPUT", inputKnob.getX(), inputKnob.getY() - 10, inputKnob.getWidth(), 11, juce::Justification::centred);
+    g.drawText("OUTPUT", outputKnob.getX(), outputKnob.getY() - 10, outputKnob.getWidth(), 11, juce::Justification::centred);
 
-    g.setColour(juce::Colour(0xff475569));
-    g.setFont(juce::FontOptions(9.5f));
-    g.drawText("VST3 / AU  •  PJES Technologies", 12, getHeight() - 20, 220, 16, juce::Justification::left);
+    g.setColour(juce::Colour(0xff64748b));
+    g.setFont(juce::FontOptions(9.0f));
+    g.drawText("VST3 / AU  •  PJES Technologies", 10, getHeight() - 19, 200, 15, juce::Justification::left);
 }
 
 void PjesProEqAudioProcessorEditor::paintOverChildren(juce::Graphics& g)
@@ -1516,7 +1502,7 @@ void PjesProEqAudioProcessorEditor::paintOverChildren(juce::Graphics& g)
 
         if (on)
         {
-            g.setColour(activeCol.withAlpha(0.40f));
+            g.setColour(activeCol.withAlpha(0.45f));
             g.fillEllipse(cx - 5.5f, cy - 5.5f, 11.0f, 11.0f);
             g.setColour(activeCol);
             g.fillEllipse(cx - 3.2f, cy - 3.2f, 6.4f, 6.4f);
@@ -1527,7 +1513,7 @@ void PjesProEqAudioProcessorEditor::paintOverChildren(juce::Graphics& g)
         {
             g.setColour(juce::Colour(0xff1e293b));
             g.fillEllipse(cx - 3.0f, cy - 3.0f, 6.0f, 6.0f);
-            g.setColour(juce::Colour(0xff475569));
+            g.setColour(juce::Colour(0xff64748b));
             g.drawEllipse(cx - 3.0f, cy - 3.0f, 6.0f, 6.0f, 0.9f);
         }
     };
