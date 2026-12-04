@@ -35,6 +35,7 @@ public:
     void resized() override;
     void timerCallback() override;
 
+    void mouseMove(const juce::MouseEvent&) override;
     void mouseDown(const juce::MouseEvent&) override;
     void mouseDrag(const juce::MouseEvent&) override;
     void mouseUp(const juce::MouseEvent&) override;
@@ -123,6 +124,9 @@ private:
     juce::Point<int> cardDragOffset { 0, 0 };
     juce::Point<float> customCardTopLeft { -1.0f, -1.0f };
     float curveScalePercent = 100.0f;
+    bool hoverInGraph = false;
+    double hoverFreqHz = 1000.0;
+    double hoverGainDb = 0.0;
 
     std::array<float, DspEngine::numSpectrumBins> preSpectrum {};
     std::array<float, DspEngine::numSpectrumBins> postSpectrum {};
