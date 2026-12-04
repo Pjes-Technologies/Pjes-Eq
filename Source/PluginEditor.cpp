@@ -323,6 +323,12 @@ void PjesProEqAudioProcessorEditor::attachSelectedBandControls()
     activeTypeAttach = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(audioProcessor.apvts, pfx + "type", filterTypeBox);
     activeBypassAttach = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(audioProcessor.apvts, pfx + "bypass", bandBypassButton);
     activeSoloAttach = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(audioProcessor.apvts, pfx + "solo", bandSoloButton);
+    const auto& bp = audioProcessor.bands[static_cast<size_t>(selectedBandIndex)];
+    const bool isByp = bp.bypass != nullptr && bp.bypass->load() > 0.5f;
+    const bool isSolo = bp.solo != nullptr && bp.solo->load() > 0.5f;
+    cardPowerButton.setToggleState(!isByp, juce::dontSendNotification);
+    cardSoloButton.setToggleState(isSolo, juce::dontSendNotification);
+
 
     cardFreqAttach = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.apvts, pfx + "freq", cardFreqSlider);
     cardGainAttach = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.apvts, pfx + "gain", cardGainSlider);
