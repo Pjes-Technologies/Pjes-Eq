@@ -6,6 +6,22 @@ on:
   workflow_dispatch:
 
 jobs:
+  test-dsp:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Configure tests
+        run: cmake -S . -B build-test -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build DSP tests
+        run: cmake --build build-test --config Release --target PjesProEq_DspTests -j2
+
+      - name: Run DSP tests
+        run: ctest --test-dir build-test -R PjesProEq_DspTests --output-on-failure
+
   build-macos-intel:
     runs-on: macos-15-intel
     steps:
