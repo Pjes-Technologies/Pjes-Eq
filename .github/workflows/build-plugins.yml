@@ -1,0 +1,45 @@
+name: Build PJES PRO EQ Plugins
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-13
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake (macOS Release)
+        run: cmake -B build-mac -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build VST3 and AU targets
+        run: cmake --build build-mac --config Release -j$(sysctl -n hw.ncpu)
+
+      - name: Upload macOS Plugin Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: PjesProEq-macOS
+          path: |
+            build-mac/PjesProEq_artefacts/Release/VST3/*.vst3
+            build-mac/PjesProEq_artefacts/Release/AU/*.component
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake (Windows Release)
+        run: cmake -B build-win
+
+      - name: Build VST3 target
+        run: cmake --build build-win --config Release
+
+      - name: Upload Windows Plugin Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: PjesProEq-Windows
+          path: build-win/PjesProEq_artefacts/Release/VST3/*.vst3

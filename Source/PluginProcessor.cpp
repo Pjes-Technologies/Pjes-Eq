@@ -151,6 +151,20 @@ juce::AudioProcessorValueTreeState::ParameterLayout PjesProEqAudioProcessor::cre
         juce::NormalisableRange<float>(10.0f, 1000.0f, 1.0f, 0.5f), 80.0f,
         juce::AudioParameterFloatAttributes().withLabel(" ms")));
 
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        juce::ParameterID{ "dyn_attack", 1 }, "Dynamics Attack",
+        juce::NormalisableRange<float>(0.1f, 100.0f, 0.1f, 0.5f), 5.0f,
+        juce::AudioParameterFloatAttributes().withLabel(" ms")));
+
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        juce::ParameterID{ "dyn_threshold", 1 }, "Dynamics Threshold",
+        juce::NormalisableRange<float>(-60.0f, 0.0f, 0.1f), -42.6f,
+        juce::AudioParameterFloatAttributes().withLabel(" dB")));
+
+    layout.add(std::make_unique<juce::AudioParameterChoice>(
+        juce::ParameterID{ "phase_mode", 1 }, "Phase Mode",
+        juce::StringArray{ "Zero Lat", "Natural", "Linear" }, 0));
+
     return layout;
 }
 
