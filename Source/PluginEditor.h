@@ -53,6 +53,8 @@ public:
     void mouseDrag(const juce::MouseEvent&) override;
     void mouseUp(const juce::MouseEvent&) override;
     void mouseDoubleClick(const juce::MouseEvent&) override;
+    void mouseWheelMove(const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
+    bool keyPressed(const juce::KeyPress&) override;
 
 private:
     static constexpr int defaultWidth = 1080;
@@ -62,6 +64,7 @@ private:
 
     AnalogKnobLookAndFeel blueKnobLnf { AnalogKnobLookAndFeel::Style::BlueAnalog };
     AnalogKnobLookAndFeel blackLitKnobLnf { AnalogKnobLookAndFeel::Style::BlackLit };
+    AnalogKnobLookAndFeel silverRimKnobLnf { AnalogKnobLookAndFeel::Style::BlackLit };
     AnalogButtonLookAndFeel analogButtonLnf;
 
     juce::Rectangle<int> topBarBounds;
@@ -93,6 +96,16 @@ private:
     juce::Slider cardGainKnob;
     juce::Slider cardQKnob;
     juce::ComboBox cardFilterTypeBox;
+
+    // Dynamic-band inspector controls.
+    juce::TextButton cardDynEnableButton { "DYN" };
+    juce::TextButton cardFullBandButton { "FULL" };
+    juce::TextButton cardSidechainButton { "SC" };
+    juce::Slider cardThresholdSlider;
+    juce::Slider cardRatioSlider;
+    juce::Slider cardKneeSlider;
+    juce::Slider cardAttackSlider;
+    juce::Slider cardReleaseSlider;
 
     juce::TextButton cardPowerButton { "P" };
     juce::TextButton cardSoloButton { "S" };
@@ -144,6 +157,11 @@ private:
     int cardChannelRouting = 0;
     int phaseModeIndex = 0;
     float animPhase = 0.0f;
+    float inputPeakHoldL = 0.0f;
+    float inputPeakHoldR = 0.0f;
+    float outputPeakHoldL = 0.0f;
+    float outputPeakHoldR = 0.0f;
+    float simulatedGainReductionDb = 0.0f;
     juce::Point<int> cardDragOffset { 0, 0 };
     juce::Point<float> customCardTopLeft { -1.0f, -1.0f };
     float curveScalePercent = 100.0f;
@@ -169,7 +187,8 @@ private:
     double evaluateTotalCurveDb(double freqHz) const;
 
     void drawSegmentedMeter(juce::Graphics& g, juce::Rectangle<int> bounds,
-                            float peakL, float peakR, bool clipped, const juce::String& title);
+                            float peakL, float peakR, float holdL, float holdR,
+                            bool clipped, const juce::String& title);
     void drawSpectrumAndCurves(juce::Graphics& g, juce::Rectangle<int> area);
     void drawInspectorCard(juce::Graphics& g, juce::Rectangle<int> card);
 
