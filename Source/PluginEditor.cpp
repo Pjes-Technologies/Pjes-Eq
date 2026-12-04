@@ -16,6 +16,19 @@ juce::String formatFreqLabel(double hz)
         return juce::String(hz / 1000.0, 2) + " kHz";
     return juce::String(hz, hz < 100.0 ? 1 : 0) + " Hz";
 }
+
+void configureMiniSlider(juce::Slider& s, const juce::String& suffix)
+{
+    s.setSliderStyle(juce::Slider::LinearHorizontal);
+    s.setTextBoxStyle(juce::Slider::TextBoxRight, false, 44, 13);
+    if (suffix.isNotEmpty())
+        s.setTextValueSuffix(suffix);
+    s.setColour(juce::Slider::trackColourId, juce::Colour(0xff2563eb));
+    s.setColour(juce::Slider::backgroundColourId, juce::Colour(0xff111620));
+    s.setColour(juce::Slider::thumbColourId, juce::Colour(0xffe2e8f0));
+    s.setColour(juce::Slider::textBoxTextColourId, juce::Colour(0xffcbd5e1));
+    s.setColour(juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
+}
 }
 
 void AnalogKnobLookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, int width, int height,
@@ -45,8 +58,8 @@ void AnalogKnobLookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, in
         }
     }
 
-    g.setColour(juce::Colour(0xaa000000));
-    g.fillEllipse(centreX - radius + 1.2f, centreY - radius + 2.0f, radius * 2.0f, radius * 2.0f);
+    g.setColour(juce::Colour(0xbb000000));
+    g.fillEllipse(centreX - radius + 1.4f, centreY - radius + 2.2f, radius * 2.0f, radius * 2.0f);
 
     if (style == Style::BlueAnalog)
     {
@@ -55,8 +68,8 @@ void AnalogKnobLookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, in
         g.setGradientFill(capGrad);
         g.fillEllipse(centreX - radius, centreY - radius, radius * 2.0f, radius * 2.0f);
 
-        g.setColour(juce::Colour(0xff93c5fd).withAlpha(0.65f));
-        g.drawEllipse(centreX - radius + 0.8f, centreY - radius + 0.8f, (radius - 0.8f) * 2.0f, (radius - 0.8f) * 2.0f, 1.2f);
+        g.setColour(juce::Colour(0xffbfdbfe).withAlpha(0.75f));
+        g.drawEllipse(centreX - radius + 0.8f, centreY - radius + 0.8f, (radius - 0.8f) * 2.0f, (radius - 0.8f) * 2.0f, 1.3f);
 
         const float innerR = radius * 0.72f;
         g.setColour(juce::Colour(0xff2563eb));
@@ -69,29 +82,32 @@ void AnalogKnobLookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, in
     }
     else
     {
-        juce::ColourGradient bodyGrad(juce::Colour(0xff2d333d), centreX - radius * 0.4f, centreY - radius * 0.5f,
-                                     juce::Colour(0xff0d1015), centreX + radius * 0.5f, centreY + radius * 0.6f, true);
-        g.setGradientFill(bodyGrad);
+        juce::ColourGradient rimGrad(juce::Colour(0xffcbd5e1), centreX - radius * 0.5f, centreY - radius * 0.5f,
+                                     juce::Colour(0xff475569), centreX + radius * 0.5f, centreY + radius * 0.6f, true);
+        g.setGradientFill(rimGrad);
         g.fillEllipse(centreX - radius, centreY - radius, radius * 2.0f, radius * 2.0f);
 
-        g.setColour(juce::Colour(0xff475569));
-        g.drawEllipse(centreX - radius + 0.6f, centreY - radius + 0.6f, (radius - 0.6f) * 2.0f, (radius - 0.6f) * 2.0f, 1.1f);
+        const float bodyR = radius * 0.84f;
+        juce::ColourGradient bodyGrad(juce::Colour(0xff272d37), centreX - bodyR * 0.4f, centreY - bodyR * 0.5f,
+                                      juce::Colour(0xff0b0e14), centreX + bodyR * 0.5f, centreY + bodyR * 0.6f, true);
+        g.setGradientFill(bodyGrad);
+        g.fillEllipse(centreX - bodyR, centreY - bodyR, bodyR * 2.0f, bodyR * 2.0f);
 
-        const float innerR = radius * 0.68f;
-        g.setColour(juce::Colour(0xff141820));
+        const float innerR = bodyR * 0.72f;
+        g.setColour(juce::Colour(0xff131720));
         g.fillEllipse(centreX - innerR, centreY - innerR, innerR * 2.0f, innerR * 2.0f);
 
-        const juce::Colour lightCol = juce::Colour(0xff38bdf8);
-        const float lightDist = radius * 0.70f;
+        const juce::Colour lightCol = juce::Colour(0xffe2e8f0);
+        const float lightDist = bodyR * 0.74f;
         const float lx = centreX + lightDist * std::sin(angle);
         const float ly = centreY - lightDist * std::cos(angle);
 
-        g.setColour(lightCol.withAlpha(0.35f));
-        g.fillEllipse(lx - 4.5f, ly - 4.5f, 9.0f, 9.0f);
+        g.setColour(juce::Colour(0x4438bdf8));
+        g.fillEllipse(lx - 4.2f, ly - 4.2f, 8.4f, 8.4f);
         g.setColour(lightCol);
-        g.fillEllipse(lx - 2.5f, ly - 2.5f, 5.0f, 5.0f);
+        g.fillEllipse(lx - 2.3f, ly - 2.3f, 4.6f, 4.6f);
         g.setColour(juce::Colours::white);
-        g.fillEllipse(lx - 1.1f, ly - 1.1f, 2.2f, 2.2f);
+        g.fillEllipse(lx - 1.0f, ly - 1.0f, 2.0f, 2.0f);
     }
 }
 
@@ -104,8 +120,7 @@ void AnalogButtonLookAndFeel::drawButtonBackground(juce::Graphics& g, juce::Butt
     const float cr = 4.0f;
     const bool active = button.getToggleState() || shouldDrawButtonAsDown;
 
-    // Recessed chassis bezel
-    g.setColour(juce::Colour(0xff080a0e));
+    g.setColour(juce::Colour(0xff07090d));
     g.fillRoundedRectangle(r, cr);
 
     auto cap = r.reduced(1.4f);
@@ -113,22 +128,20 @@ void AnalogButtonLookAndFeel::drawButtonBackground(juce::Graphics& g, juce::Butt
         cap = cap.translated(0.0f, 0.7f);
 
     juce::Colour topCol = active
-        ? juce::Colour(0xff1f2937)
-        : (shouldDrawButtonAsHighlighted ? juce::Colour(0xff232a36) : juce::Colour(0xff1a1f28));
+        ? juce::Colour(0xff1e293b)
+        : (shouldDrawButtonAsHighlighted ? juce::Colour(0xff222936) : juce::Colour(0xff181d26));
     juce::Colour botCol = active
-        ? juce::Colour(0xff11161f)
-        : juce::Colour(0xff0e1218);
+        ? juce::Colour(0xff0f141d)
+        : juce::Colour(0xff0c1016);
 
     juce::ColourGradient grad(topCol, cap.getX(), cap.getY(), botCol, cap.getX(), cap.getBottom(), false);
     g.setGradientFill(grad);
     g.fillRoundedRectangle(cap, cr - 0.8f);
 
-    // Subtle analog top bevel highlight
     g.setColour(active ? juce::Colour(0x4438bdf8) : juce::Colour(0x28ffffff));
     g.drawHorizontalLine(juce::roundToInt(cap.getY() + 1.0f), cap.getX() + 2.5f, cap.getRight() - 2.5f);
 
-    // Outer border
-    g.setColour(active ? juce::Colour(0xff38bdf8).withAlpha(0.75f) : juce::Colour(0xff2d3748));
+    g.setColour(active ? juce::Colour(0xff38bdf8).withAlpha(0.75f) : juce::Colour(0xff2c3545));
     g.drawRoundedRectangle(cap, cr - 0.8f, 1.0f);
 }
 
@@ -155,6 +168,7 @@ PjesProEqAudioProcessorEditor::PjesProEqAudioProcessorEditor(PjesProEqAudioProce
     setSize(defaultWidth, defaultHeight);
     setResizable(true, true);
     setResizeLimits(920, 660, 1920, 1200);
+    setWantsKeyboardFocus(true);
     setLookAndFeel(&analogButtonLnf);
 
     peakHoldSpectrum.fill(-90.0f);
@@ -317,6 +331,35 @@ PjesProEqAudioProcessorEditor::PjesProEqAudioProcessorEditor(PjesProEqAudioProce
         repaint();
     };
 
+    setupBtn(cardDynEnableButton, true);
+    setupBtn(cardFullBandButton, true);
+    setupBtn(cardSidechainButton, true);
+
+    cardThresholdSlider.setRange(-60.0, 0.0, 0.5);
+    cardThresholdSlider.setValue(-18.0, juce::dontSendNotification);
+    configureMiniSlider(cardThresholdSlider, " dB");
+    addAndMakeVisible(cardThresholdSlider);
+
+    cardRatioSlider.setRange(1.0, 20.0, 0.1);
+    cardRatioSlider.setValue(2.5, juce::dontSendNotification);
+    configureMiniSlider(cardRatioSlider, ":1");
+    addAndMakeVisible(cardRatioSlider);
+
+    cardKneeSlider.setRange(0.0, 24.0, 0.5);
+    cardKneeSlider.setValue(6.0, juce::dontSendNotification);
+    configureMiniSlider(cardKneeSlider, " dB");
+    addAndMakeVisible(cardKneeSlider);
+
+    cardAttackSlider.setRange(0.1, 100.0, 0.1);
+    cardAttackSlider.setValue(5.0, juce::dontSendNotification);
+    configureMiniSlider(cardAttackSlider, " ms");
+    addAndMakeVisible(cardAttackSlider);
+
+    cardReleaseSlider.setRange(5.0, 500.0, 1.0);
+    cardReleaseSlider.setValue(80.0, juce::dontSendNotification);
+    configureMiniSlider(cardReleaseSlider, " ms");
+    addAndMakeVisible(cardReleaseSlider);
+
     setupBtn(settingsGearButton, true);
     settingsGearButton.setToggleState(true, juce::dontSendNotification);
     settingsGearButton.onClick = [this]()
@@ -344,27 +387,28 @@ PjesProEqAudioProcessorEditor::PjesProEqAudioProcessorEditor(PjesProEqAudioProce
         s.setLookAndFeel(&lnf);
         s.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
         s.setTextBoxStyle(juce::Slider::TextBoxBelow, false, tbW, tbH);
+        s.setDoubleClickReturnValue(true, 0.0);
         if (suffix.isNotEmpty())
             s.setTextValueSuffix(suffix);
         addAndMakeVisible(s);
     };
 
-    setupRotary(inputKnob, blackLitKnobLnf, " dB", 62, 16);
-    setupRotary(outputKnob, blackLitKnobLnf, " dB", 62, 16);
+    setupRotary(inputKnob, silverRimKnobLnf, " dB", 62, 16);
+    setupRotary(outputKnob, silverRimKnobLnf, " dB", 62, 16);
     setupRotary(freqKnob, blueKnobLnf, " Hz", 62, 16);
     setupRotary(gainKnob, blueKnobLnf, " dB", 62, 16);
     setupRotary(qKnob, blueKnobLnf, {}, 62, 16);
 
-    // Tiny floating card knobs (FREQ, GAIN, Q)
     setupRotary(cardFreqKnob, blueKnobLnf, " Hz", 58, 13);
     setupRotary(cardGainKnob, blueKnobLnf, " dB", 54, 13);
     setupRotary(cardQKnob, blueKnobLnf, {}, 48, 13);
 
-    scaleKnob.setLookAndFeel(&blackLitKnobLnf);
+    scaleKnob.setLookAndFeel(&silverRimKnobLnf);
     scaleKnob.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
     scaleKnob.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 52, 16);
     scaleKnob.setRange(50.0, 200.0, 1.0);
     scaleKnob.setValue(100.0, juce::dontSendNotification);
+    scaleKnob.setDoubleClickReturnValue(true, 100.0);
     scaleKnob.onValueChange = [this]()
     {
         curveScalePercent = static_cast<float>(scaleKnob.getValue());
@@ -414,6 +458,9 @@ PjesProEqAudioProcessorEditor::~PjesProEqAudioProcessorEditor()
     cardCloseButton.setLookAndFeel(nullptr);
     cardShapeButton.setLookAndFeel(nullptr);
     cardChannelButton.setLookAndFeel(nullptr);
+    cardDynEnableButton.setLookAndFeel(nullptr);
+    cardFullBandButton.setLookAndFeel(nullptr);
+    cardSidechainButton.setLookAndFeel(nullptr);
     settingsGearButton.setLookAndFeel(nullptr);
 
     inputKnob.setLookAndFeel(nullptr);
@@ -495,11 +542,11 @@ void PjesProEqAudioProcessorEditor::attachSelectedBandControls()
 
 void PjesProEqAudioProcessorEditor::layoutInspectorCard()
 {
-    const int cardW = 248;
-    const int cardH = 128;
+    const int cardW = 340;
+    const int cardH = 176;
 
-    int x = graphBounds.getX() + (graphBounds.getWidth() - cardW) * 58 / 100;
-    int y = graphBounds.getBottom() - cardH - 24;
+    int x = graphBounds.getX() + (graphBounds.getWidth() - cardW) * 56 / 100;
+    int y = graphBounds.getBottom() - cardH - 22;
 
     if (customCardTopLeft.x >= 0.0f && customCardTopLeft.y >= 0.0f)
     {
@@ -519,9 +566,17 @@ void PjesProEqAudioProcessorEditor::layoutInspectorCard()
     cardShapeButton.setVisible(vis);
     cardChannelButton.setVisible(vis);
     cardFilterTypeBox.setVisible(vis);
+    cardDynEnableButton.setVisible(vis);
+    cardFullBandButton.setVisible(vis);
+    cardSidechainButton.setVisible(vis);
     cardFreqKnob.setVisible(vis);
     cardGainKnob.setVisible(vis);
     cardQKnob.setVisible(vis);
+    cardThresholdSlider.setVisible(vis);
+    cardRatioSlider.setVisible(vis);
+    cardKneeSlider.setVisible(vis);
+    cardAttackSlider.setVisible(vis);
+    cardReleaseSlider.setVisible(vis);
 
     if (!vis)
         return;
@@ -531,14 +586,30 @@ void PjesProEqAudioProcessorEditor::layoutInspectorCard()
     cardSoloButton.setBounds(inspectorCardBounds.getX() + 33, topY, 22, 18);
     cardShapeButton.setBounds(inspectorCardBounds.getX() + 58, topY, 24, 18);
     cardChannelButton.setBounds(inspectorCardBounds.getX() + 85, topY, 26, 18);
-    cardFilterTypeBox.setBounds(inspectorCardBounds.getX() + 115, topY, 102, 18);
+    cardFilterTypeBox.setBounds(inspectorCardBounds.getX() + 114, topY, 84, 18);
+    cardDynEnableButton.setBounds(inspectorCardBounds.getX() + 202, topY, 34, 18);
+    cardFullBandButton.setBounds(inspectorCardBounds.getX() + 239, topY, 36, 18);
+    cardSidechainButton.setBounds(inspectorCardBounds.getX() + 278, topY, 32, 18);
     cardCloseButton.setBounds(inspectorCardBounds.getRight() - 26, topY, 20, 18);
 
-    const int knobTop = inspectorCardBounds.getY() + 48;
+    const int knobTop = inspectorCardBounds.getY() + 54;
     const int knobH = 74;
-    cardFreqKnob.setBounds(inspectorCardBounds.getX() + 10, knobTop, 74, knobH);
-    cardGainKnob.setBounds(inspectorCardBounds.getX() + 87, knobTop, 74, knobH);
-    cardQKnob.setBounds(inspectorCardBounds.getX() + 164, knobTop, 74, knobH);
+    cardFreqKnob.setBounds(inspectorCardBounds.getX() + 8, knobTop, 68, knobH);
+    cardGainKnob.setBounds(inspectorCardBounds.getX() + 78, knobTop, 68, knobH);
+    cardQKnob.setBounds(inspectorCardBounds.getX() + 148, knobTop, 62, knobH);
+
+    const int compX = inspectorCardBounds.getX() + 216;
+    const int compW = 116;
+    int compY = inspectorCardBounds.getY() + 54;
+    cardThresholdSlider.setBounds(compX, compY, compW, 16);
+    compY += 20;
+    cardRatioSlider.setBounds(compX, compY, compW, 16);
+    compY += 20;
+    cardKneeSlider.setBounds(compX, compY, compW, 16);
+    compY += 20;
+    cardAttackSlider.setBounds(compX, compY, compW, 16);
+    compY += 20;
+    cardReleaseSlider.setBounds(compX, compY, compW, 16);
 }
 
 void PjesProEqAudioProcessorEditor::resized()
@@ -641,6 +712,31 @@ void PjesProEqAudioProcessorEditor::timerCallback()
         else
             peakHoldSpectrum[i] = juce::jmax(-90.0f, peakHoldSpectrum[i] - 0.35f);
     }
+
+    const float inL = audioProcessor.getInputPeakL();
+    const float inR = audioProcessor.getInputPeakR();
+    const float outL = audioProcessor.getOutputPeakL();
+    const float outR = audioProcessor.getOutputPeakR();
+
+    inputPeakHoldL = inL > inputPeakHoldL ? inL : juce::jmax(0.0f, inputPeakHoldL - 0.015f);
+    inputPeakHoldR = inR > inputPeakHoldR ? inR : juce::jmax(0.0f, inputPeakHoldR - 0.015f);
+    outputPeakHoldL = outL > outputPeakHoldL ? outL : juce::jmax(0.0f, outputPeakHoldL - 0.015f);
+    outputPeakHoldR = outR > outputPeakHoldR ? outR : juce::jmax(0.0f, outputPeakHoldR - 0.015f);
+
+    if (cardDynEnableButton.getToggleState())
+    {
+        const float outDb = outL > 1.0e-5f ? juce::Decibels::gainToDecibels(juce::jmax(outL, outR), -60.0f) : -60.0f;
+        const float thresh = static_cast<float>(cardThresholdSlider.getValue());
+        const float ratio = juce::jmax(1.0f, static_cast<float>(cardRatioSlider.getValue()));
+        const float excess = juce::jmax(0.0f, outDb - thresh);
+        const float targetGr = excess > 0.0f ? -(excess * (1.0f - 1.0f / ratio)) : 0.0f;
+        simulatedGainReductionDb += (targetGr - simulatedGainReductionDb) * 0.25f;
+    }
+    else
+    {
+        simulatedGainReductionDb += (0.0f - simulatedGainReductionDb) * 0.25f;
+    }
+
     repaint();
 }
 
@@ -720,6 +816,21 @@ void PjesProEqAudioProcessorEditor::mouseDown(const juce::MouseEvent& e)
 {
     const auto pos = e.getPosition();
 
+    if (leftMeterBounds.contains(pos))
+    {
+        inputPeakHoldL = audioProcessor.getInputPeakL();
+        inputPeakHoldR = audioProcessor.getInputPeakR();
+        repaint(leftMeterBounds);
+        return;
+    }
+    if (rightMeterBounds.contains(pos))
+    {
+        outputPeakHoldL = audioProcessor.getOutputPeakL();
+        outputPeakHoldR = audioProcessor.getOutputPeakR();
+        repaint(rightMeterBounds);
+        return;
+    }
+
     if (showInspectorCard && inspectorCardBounds.contains(pos))
     {
         if (pos.y <= inspectorCardBounds.getY() + 28)
@@ -730,7 +841,6 @@ void PjesProEqAudioProcessorEditor::mouseDown(const juce::MouseEvent& e)
         return;
     }
 
-    // Right-click opens/moves the floating editor card for the hit band (or selected band)
     if (e.mods.isPopupMenu() && graphBounds.contains(pos))
     {
         const int hit = hitTestBandNode(e.position);
@@ -744,7 +854,6 @@ void PjesProEqAudioProcessorEditor::mouseDown(const juce::MouseEvent& e)
         return;
     }
 
-    // Left-click drags an existing band node attached to the curve
     const int hit = hitTestBandNode(e.position);
     if (hit >= 0)
     {
@@ -763,7 +872,6 @@ void PjesProEqAudioProcessorEditor::mouseDoubleClick(const juce::MouseEvent& e)
     const int hit = hitTestBandNode(e.position);
     if (hit >= 0)
     {
-        // Double-click any band node to delete/bypass that band
         const auto pfx = "band" + juce::String(hit + 1) + "_";
         if (auto* pB = dynamic_cast<juce::AudioParameterBool*>(audioProcessor.apvts.getParameter(pfx + "bypass")))
             *pB = true;
@@ -773,7 +881,6 @@ void PjesProEqAudioProcessorEditor::mouseDoubleClick(const juce::MouseEvent& e)
         return;
     }
 
-    // Double-click on empty graph space to add/enable a band at that frequency and gain
     const int targetBand = findInactiveBandIndex();
     selectedBandIndex = targetBand;
 
@@ -821,6 +928,41 @@ void PjesProEqAudioProcessorEditor::mouseUp(const juce::MouseEvent&)
 {
     draggedBandIndex = -1;
     draggingInspectorCard = false;
+}
+
+void PjesProEqAudioProcessorEditor::mouseWheelMove(const juce::MouseEvent& e, const juce::MouseWheelDetails& wheel)
+{
+    if (!graphBounds.contains(e.getPosition()))
+        return;
+
+    const int hit = hitTestBandNode(e.position);
+    const int target = hit >= 0 ? hit : selectedBandIndex;
+    selectedBandIndex = target;
+
+    const auto pfx = "band" + juce::String(target + 1) + "_";
+    if (auto* pQ = audioProcessor.apvts.getParameter(pfx + "q"))
+    {
+        const float delta = wheel.deltaY * (e.mods.isShiftDown() ? 0.02f : 0.08f);
+        const float next01 = juce::jlimit(0.0f, 1.0f, pQ->getValue() + delta);
+        pQ->setValueNotifyingHost(next01);
+        repaint();
+    }
+}
+
+bool PjesProEqAudioProcessorEditor::keyPressed(const juce::KeyPress& key)
+{
+    if (key == juce::KeyPress::deleteKey || key == juce::KeyPress::backspaceKey)
+    {
+        const auto pfx = "band" + juce::String(selectedBandIndex + 1) + "_";
+        if (auto* pB = dynamic_cast<juce::AudioParameterBool*>(audioProcessor.apvts.getParameter(pfx + "bypass")))
+        {
+            *pB = true;
+            cardPowerButton.setToggleState(false, juce::dontSendNotification);
+            repaint();
+            return true;
+        }
+    }
+    return false;
 }
 
 double PjesProEqAudioProcessorEditor::evaluateBandMagnitudeDb(int bandIdx, double freqHz) const
@@ -958,8 +1100,8 @@ double PjesProEqAudioProcessorEditor::evaluateTotalCurveDb(double freqHz) const
 }
 
 void PjesProEqAudioProcessorEditor::drawSegmentedMeter(juce::Graphics& g, juce::Rectangle<int> bounds,
-                                                       float peakL, float peakR, bool clipped,
-                                                       const juce::String& title)
+                                                       float peakL, float peakR, float holdL, float holdR,
+                                                       bool clipped, const juce::String& title)
 {
     g.setColour(juce::Colour(0xff0d1015));
     g.fillRoundedRectangle(bounds.toFloat(), 4.0f);
@@ -972,8 +1114,13 @@ void PjesProEqAudioProcessorEditor::drawSegmentedMeter(juce::Graphics& g, juce::
 
     const float dbL = peakL > 1.0e-5f ? juce::Decibels::gainToDecibels(peakL, -48.0f) : -48.0f;
     const float dbR = peakR > 1.0e-5f ? juce::Decibels::gainToDecibels(peakR, -48.0f) : -48.0f;
+    const float hDbL = holdL > 1.0e-5f ? juce::Decibels::gainToDecibels(holdL, -48.0f) : -48.0f;
+    const float hDbR = holdR > 1.0e-5f ? juce::Decibels::gainToDecibels(holdR, -48.0f) : -48.0f;
+
     const float normL = juce::jlimit(0.0f, 1.0f, (dbL + 48.0f) / 48.0f);
     const float normR = juce::jlimit(0.0f, 1.0f, (dbR + 48.0f) / 48.0f);
+    const float hNormL = juce::jlimit(0.0f, 1.0f, (hDbL + 48.0f) / 48.0f);
+    const float hNormR = juce::jlimit(0.0f, 1.0f, (hDbR + 48.0f) / 48.0f);
 
     const int topPad = 22;
     const int botPad = 14;
@@ -1006,6 +1153,12 @@ void PjesProEqAudioProcessorEditor::drawSegmentedMeter(juce::Graphics& g, juce::
         g.fillRect(static_cast<float>(rightBarX), y, static_cast<float>(barW), segH);
     }
 
+    const float holdYL = static_cast<float>(topPad + meterH) - hNormL * static_cast<float>(meterH);
+    const float holdYR = static_cast<float>(topPad + meterH) - hNormR * static_cast<float>(meterH);
+    g.setColour(juce::Colour(0xfff8fafc));
+    g.fillRect(static_cast<float>(leftBarX), holdYL, static_cast<float>(barW), 1.6f);
+    g.fillRect(static_cast<float>(rightBarX), holdYR, static_cast<float>(barW), 1.6f);
+
     const float dbs[] = { 0.0f, -6.0f, -12.0f, -18.0f, -24.0f, -36.0f, -48.0f };
     g.setFont(juce::FontOptions(8.5f));
     g.setColour(juce::Colour(0xff94a3b8));
@@ -1028,7 +1181,6 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
     g.setGradientFill(wellGrad);
     g.fillRoundedRectangle(area.toFloat(), 6.0f);
 
-    // Subtle 3D perspective depth bands inside the analyzer well
     const int depthSlices = 5;
     for (int s = 1; s <= depthSlices; ++s)
     {
@@ -1080,13 +1232,12 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
         }
     }
 
-    // 3D animated RTA spectrum: log-spaced smoothing, depth offset layer, and animated shimmer
     const int specMode = audioProcessor.spectrumModeParam != nullptr
         ? static_cast<int>(audioProcessor.spectrumModeParam->load()) : 0;
     const double fs = audioProcessor.getDspSampleRate() > 1000.0 ? audioProcessor.getDspSampleRate() : 44100.0;
     const int bins = DspEngine::numSpectrumBins;
     const float zeroY = gainToY(0.0);
-    const float pulse = 0.88f + 0.12f * std::sin(animPhase);
+    const float pulse = 0.90f + 0.10f * std::sin(animPhase);
 
     auto sampleSmoothedDb = [&](const std::array<float, DspEngine::numSpectrumBins>& src, double targetFreq) -> float
     {
@@ -1146,7 +1297,6 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
         drawSmoothedSpec(postSpectrum, juce::Colour(0xdc38bdf8), juce::Colour(0x4638bdf8), true, 0.0f);
     }
 
-    // Subtle animated peak-hold trace
     drawSmoothedSpec(peakHoldSpectrum, juce::Colour(0x58e2e8f0), juce::Colours::transparentBlack, false, 0.0f);
 
     const int numPts = 200;
@@ -1193,7 +1343,6 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
     g.setColour(juce::Colour(0xfff1f5f9));
     g.strokePath(totalPath, juce::PathStrokeType(2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
-    // Band nodes always stay attached to the total curve at their frequency
     for (int b = 0; b < PjesProEqAudioProcessor::numBands; ++b)
     {
         const auto& bp = audioProcessor.bands[static_cast<size_t>(b)];
@@ -1228,13 +1377,15 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
 
     if (hoverInGraph)
     {
-        const juce::String hoverText = formatFreqLabel(hoverFreqHz) + "   "
-            + (hoverGainDb >= 0.0 ? "+" : "") + juce::String(hoverGainDb, 1) + " dB";
-        g.setColour(juce::Colour(0xcc0f141d));
-        g.fillRoundedRectangle(static_cast<float>(area.getRight() - 156), static_cast<float>(area.getY() + 8), 146.0f, 20.0f, 4.0f);
-        g.setColour(juce::Colour(0xffcbd5e1));
+        const auto& sbp = audioProcessor.bands[static_cast<size_t>(selectedBandIndex)];
+        const float selQ = sbp.q != nullptr ? sbp.q->load() : 1.0f;
+        const juce::String hoverText = formatFreqLabel(hoverFreqHz) + "  "
+            + (hoverGainDb >= 0.0 ? "+" : "") + juce::String(hoverGainDb, 1) + " dB  Q " + juce::String(selQ, 2);
+        g.setColour(juce::Colour(0xd80f141d));
+        g.fillRoundedRectangle(static_cast<float>(area.getRight() - 196), static_cast<float>(area.getY() + 8), 186.0f, 20.0f, 4.0f);
+        g.setColour(juce::Colour(0xffe2e8f0));
         g.setFont(juce::FontOptions(10.0f, juce::Font::bold));
-        g.drawText(hoverText, area.getRight() - 154, area.getY() + 8, 142, 20, juce::Justification::centred);
+        g.drawText(hoverText, area.getRight() - 194, area.getY() + 8, 182, 20, juce::Justification::centred);
     }
 }
 
@@ -1257,11 +1408,32 @@ void PjesProEqAudioProcessorEditor::drawInspectorCard(juce::Graphics& g, juce::R
     g.setColour(bandCol.withAlpha(0.88f));
     g.drawRoundedRectangle(card.toFloat().reduced(0.6f), cornerR, 1.4f);
 
+    g.setColour(juce::Colour(0xffe2e8f0));
+    g.setFont(juce::FontOptions(10.0f, juce::Font::bold));
+    const double fVal = bp.freq != nullptr ? static_cast<double>(bp.freq->load()) : 1000.0;
+    const double gVal = bp.gain != nullptr ? static_cast<double>(bp.gain->load()) : 0.0;
+    const double qVal = bp.q != nullptr ? static_cast<double>(bp.q->load()) : 1.0;
+    g.drawText(formatFreqLabel(fVal) + "   " + (gVal >= 0.0 ? "+" : "") + juce::String(gVal, 1) + " dB   Q " + juce::String(qVal, 2),
+               card.getX() + 10, card.getY() + 27, card.getWidth() - 20, 14, juce::Justification::left);
+
     g.setColour(juce::Colour(0xffcbd5e1));
     g.setFont(juce::FontOptions(9.0f, juce::Font::bold));
     g.drawText("FREQ", cardFreqKnob.getX(), cardFreqKnob.getY() - 11, cardFreqKnob.getWidth(), 11, juce::Justification::centred);
     g.drawText("GAIN", cardGainKnob.getX(), cardGainKnob.getY() - 11, cardGainKnob.getWidth(), 11, juce::Justification::centred);
     g.drawText("Q", cardQKnob.getX(), cardQKnob.getY() - 11, cardQKnob.getWidth(), 11, juce::Justification::centred);
+
+    const int compX = card.getX() + 216;
+    const int compW = 116;
+    g.drawText("COMP / DYN", compX, card.getY() + 42, compW, 11, juce::Justification::left);
+
+    const float grNorm = juce::jlimit(0.0f, 1.0f, std::abs(simulatedGainReductionDb) / 18.0f);
+    const int grBarY = card.getBottom() - 14;
+    g.setColour(juce::Colour(0xff0b0f17));
+    g.fillRect(compX, grBarY, compW, 8);
+    g.setColour(juce::Colour(0xfff59e0b));
+    g.fillRect(compX, grBarY, juce::roundToInt(grNorm * compW), 8);
+    g.setColour(juce::Colour(0xff334155));
+    g.drawRect(compX, grBarY, compW, 8, 1);
 }
 
 void PjesProEqAudioProcessorEditor::paint(juce::Graphics& g)
@@ -1288,9 +1460,11 @@ void PjesProEqAudioProcessorEditor::paint(juce::Graphics& g)
 
     drawSegmentedMeter(g, leftMeterBounds,
                        audioProcessor.getInputPeakL(), audioProcessor.getInputPeakR(),
+                       inputPeakHoldL, inputPeakHoldR,
                        audioProcessor.hasInputClipped(), "IN");
     drawSegmentedMeter(g, rightMeterBounds,
                        audioProcessor.getOutputPeakL(), audioProcessor.getOutputPeakR(),
+                       outputPeakHoldL, outputPeakHoldR,
                        audioProcessor.hasOutputClipped(), "OUT");
 
     drawSpectrumAndCurves(g, graphBounds);
