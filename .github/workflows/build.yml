@@ -8,22 +8,6 @@ on:
   workflow_dispatch:
 
 jobs:
-  test-dsp:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Configure tests
-        run: cmake -S . -B build-test -DCMAKE_BUILD_TYPE=Release
-
-      - name: Build DSP tests
-        run: cmake --build build-test --config Release --target PjesProEq_DspTests -j2
-
-      - name: Run DSP tests
-        run: ctest --test-dir build-test -R PjesProEq_DspTests --output-on-failure
-
   build-macos-intel:
     runs-on: macos-15-intel
     steps:
@@ -37,8 +21,11 @@ jobs:
             -DCMAKE_OSX_ARCHITECTURES=x86_64 \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
 
-      - name: Build AU and VST3 (Release)
-        run: cmake --build build-mac --config Release --target PjesProEq_AU PjesProEq_VST3
+      - name: Build DSP tests, AU and VST3 (Release)
+        run: cmake --build build-mac --config Release --target PjesProEq_DspTests PjesProEq_AU PjesProEq_VST3
+
+      - name: Run DSP tests
+        run: ctest --test-dir build-mac -C Release -R PjesProEq_DspTests --output-on-failure
 
       - name: Verify macOS Architecture and Deployment Target
         run: |
