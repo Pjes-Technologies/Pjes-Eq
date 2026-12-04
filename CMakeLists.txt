@@ -30,6 +30,10 @@ juce_add_plugin(PjesProEq
 )
 
 target_sources(PjesProEq PRIVATE
+    Source/DspEngine.h
+    Source/DspEngine.cpp
+    Source/PresetManager.h
+    Source/PresetManager.cpp
     Source/PluginProcessor.h
     Source/PluginProcessor.cpp
     Source/PluginEditor.h
