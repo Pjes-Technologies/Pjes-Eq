@@ -1178,61 +1178,74 @@ void PjesProEqAudioProcessorEditor::drawSegmentedMeter(juce::Graphics& g, juce::
 
 void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juce::Rectangle<int> area)
 {
-    juce::ColourGradient wellGrad(juce::Colour(0xff060911), static_cast<float>(area.getX()), static_cast<float>(area.getY()),
-                                   juce::Colour(0xff0f172a), static_cast<float>(area.getX()), static_cast<float>(area.getBottom()), false);
+    juce::ColourGradient wellGrad(juce::Colour(0xff0b0d11), static_cast<float>(area.getX()), static_cast<float>(area.getY()),
+                                   juce::Colour(0xff111318), static_cast<float>(area.getX()), static_cast<float>(area.getBottom()), false);
     g.setGradientFill(wellGrad);
-    g.fillRoundedRectangle(area.toFloat(), 6.0f);
+    g.fillRoundedRectangle(area.toFloat(), 4.0f);
 
-    g.setColour(juce::Colour(0xff232c3d));
-    g.drawRoundedRectangle(area.toFloat().reduced(0.5f), 6.0f, 1.0f);
+    g.setColour(juce::Colour(0xff1f242e));
+    g.drawRoundedRectangle(area.toFloat().reduced(0.5f), 4.0f, 1.0f);
 
-    const double gridFreqs[] = { 30.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0 };
-    g.setFont(juce::FontOptions(10.0f));
+    const int plotTop = area.getY() + 8;
+    const int plotBottom = area.getBottom() - 18;
+    const float zeroY = gainToY(0.0);
+
+    const double gridFreqs[] = { 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0 };
+    const double gridDbs[] = { -12.0, -9.0, -6.0, -3.0, 0.0, 3.0, 6.0, 9.0, 12.0 };
+
+    // Crosshair '+' grid matching reference analyzer
+    g.setColour(juce::Colour(0xff3a4150).withAlpha(0.55f));
     for (double f : gridFreqs)
     {
         const float x = freqToX(f);
-        const bool major = std::abs(f - 100.0) < 0.1 || std::abs(f - 1000.0) < 0.1 || std::abs(f - 10000.0) < 0.1;
-        g.setColour(major ? juce::Colour(0xff273246) : juce::Colour(0xff161d2b));
-        g.drawVerticalLine(static_cast<int>(std::round(x)), static_cast<float>(area.getY() + 2), static_cast<float>(area.getBottom() - 16));
-
-        if (major)
+        for (double db : gridDbs)
         {
-            juce::String lbl = f >= 1000.0 ? (juce::String(juce::roundToInt(f / 1000.0)) + "k") : juce::String(juce::roundToInt(f));
-            g.setColour(juce::Colour(0xff94a3b8));
-            g.drawText(lbl, static_cast<int>(x) - 16, area.getBottom() - 15, 32, 14, juce::Justification::centred);
-        }
-    }
-
-    const double gridDbs[] = { -12.0, -6.0, 0.0, 6.0, 9.0 };
-    g.setFont(juce::FontOptions(9.5f));
-    for (double db : gridDbs)
-    {
-        const float y = gainToY(db);
-        if (y >= area.getY() + 4 && y <= area.getBottom() - 18)
-        {
-            const bool isZero = std::abs(db) < 0.01;
-            g.setColour(isZero ? juce::Colour(0xff475569) : juce::Colour(0xff161d2b));
-            g.drawHorizontalLine(static_cast<int>(std::round(y)), static_cast<float>(area.getX() + 2), static_cast<float>(area.getRight() - 2));
-            if (!isZero)
+            const float y = gainToY(db);
+            if (y >= plotTop && y <= plotBottom)
             {
-                g.setColour(juce::Colour(0xff94a3b8));
-                const juce::String dbStr = (db > 0.0 ? "+" : "") + juce::String(static_cast<int>(db));
-                g.drawText(dbStr, area.getX() + 8, static_cast<int>(y) - 7, 28, 14, juce::Justification::left);
+                g.drawHorizontalLine(static_cast<int>(std::round(y)), x - 3.0f, x + 3.0f);
+                g.drawVerticalLine(static_cast<int>(std::round(x)), y - 3.0f, y + 3.0f);
             }
         }
     }
 
+    // dB labels on left
+    g.setFont(juce::FontOptions(10.5f, juce::Font::bold));
+    for (double db : gridDbs)
+    {
+        const float y = gainToY(db);
+        if (y >= plotTop && y <= plotBottom && std::abs(db) > 0.01)
+        {
+            g.setColour(db >= 0.0 ? juce::Colour(0xff60a5fa) : juce::Colour(0xff4ade80));
+            const juce::String dbStr = (db > 0.0 ? "+" : "") + juce::String(static_cast<int>(db));
+            g.drawText(dbStr, area.getX() + 6, static_cast<int>(y) - 7, 26, 14, juce::Justification::left);
+        }
+    }
+
+    // Frequency labels along bottom
+    g.setFont(juce::FontOptions(10.5f, juce::Font::bold));
+    for (double f : gridFreqs)
+    {
+        const float x = freqToX(f);
+        const bool highlight = std::abs(f - 20.0) < 0.1 || std::abs(f - 50.0) < 0.1 || std::abs(f - 1000.0) < 0.1;
+        g.setColour(highlight ? juce::Colour(0xff4ade80) : juce::Colour(0xff94a3b8));
+        juce::String lbl = f >= 1000.0
+            ? (juce::String(juce::roundToInt(f / 1000.0)) + "k")
+            : juce::String(juce::roundToInt(f));
+        g.drawText(lbl, static_cast<int>(x) - 16, area.getBottom() - 16, 32, 14, juce::Justification::centred);
+    }
+
+    // Subtle background RTA spectrum silhouette
     const int specMode = audioProcessor.spectrumModeParam != nullptr
         ? static_cast<int>(audioProcessor.spectrumModeParam->load()) : 0;
     const double fs = audioProcessor.getDspSampleRate() > 1000.0 ? audioProcessor.getDspSampleRate() : 44100.0;
     const int bins = DspEngine::numSpectrumBins;
-    const float zeroY = gainToY(0.0);
 
     auto sampleSmoothedDb = [&](const std::array<float, DspEngine::numSpectrumBins>& src, double targetFreq) -> float
     {
         const double binWidth = fs / static_cast<double>(DspEngine::fftSize);
         const double centerBin = targetFreq / juce::jmax(1.0, binWidth);
-        const int halfSpan = juce::jlimit(1, 12, static_cast<int>(centerBin * 0.06));
+        const int halfSpan = juce::jlimit(1, 14, static_cast<int>(centerBin * 0.065));
         const int i0 = juce::jlimit(1, bins - 1, static_cast<int>(centerBin) - halfSpan);
         const int i1 = juce::jlimit(1, bins - 1, static_cast<int>(centerBin) + halfSpan);
         float maxDb = -95.0f;
@@ -1241,55 +1254,54 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
         return maxDb;
     };
 
-    auto drawColorfulSpec = [&](const std::array<float, DspEngine::numSpectrumBins>& src,
-                                float strokeAlpha, float fillAlpha, bool drawFill)
+    auto drawBackgroundRta = [&](const std::array<float, DspEngine::numSpectrumBins>& src, float fillAlpha, float strokeAlpha)
     {
         juce::Path p;
-        const int numCurvePts = 220;
-        for (int i = 0; i <= numCurvePts; ++i)
+        const int numPts = 240;
+        for (int i = 0; i <= numPts; ++i)
         {
-            const float normX = static_cast<float>(i) / static_cast<float>(numCurvePts);
+            const float normX = static_cast<float>(i) / static_cast<float>(numPts);
             const float x = static_cast<float>(area.getX()) + normX * static_cast<float>(area.getWidth());
             const double f = xToFreq(x);
             const float dbVal = sampleSmoothedDb(src, f);
             const float normDb = juce::jlimit(0.0f, 1.0f, (dbVal + 85.0f) / 85.0f);
-            const float y = static_cast<float>(area.getBottom() - 16) - normDb * static_cast<float>(area.getHeight() - 32);
+            const float y = static_cast<float>(plotBottom) - normDb * static_cast<float>(plotBottom - plotTop);
             if (i == 0) p.startNewSubPath(x, y);
             else p.lineTo(x, y);
         }
 
-        juce::ColourGradient horizSpec(juce::Colour(0xff22d3ee).withAlpha(strokeAlpha), static_cast<float>(area.getX()), 0.0f,
-                                       juce::Colour(0xfff43f5e).withAlpha(strokeAlpha), static_cast<float>(area.getRight()), 0.0f, false);
-        horizSpec.addColour(0.28, juce::Colour(0xff38bdf8).withAlpha(strokeAlpha));
-        horizSpec.addColour(0.55, juce::Colour(0xffa855f7).withAlpha(strokeAlpha));
-        horizSpec.addColour(0.80, juce::Colour(0xfff59e0b).withAlpha(strokeAlpha));
+        juce::Path fillP(p);
+        fillP.lineTo(static_cast<float>(area.getRight()), static_cast<float>(plotBottom));
+        fillP.lineTo(static_cast<float>(area.getX()), static_cast<float>(plotBottom));
+        fillP.closeSubPath();
 
-        if (drawFill)
-        {
-            juce::Path fillPath(p);
-            fillPath.lineTo(static_cast<float>(area.getRight() - 2), static_cast<float>(area.getBottom() - 16));
-            fillPath.lineTo(static_cast<float>(area.getX() + 2), static_cast<float>(area.getBottom() - 16));
-            fillPath.closeSubPath();
+        g.setColour(juce::Colour(0xff9ca3af).withAlpha(fillAlpha));
+        g.fillPath(fillP);
 
-            juce::ColourGradient gradFill(juce::Colour(0xff38bdf8).withAlpha(fillAlpha), static_cast<float>(area.getX()), static_cast<float>(area.getY() + 10),
-                                          juce::Colour(0xffa855f7).withAlpha(fillAlpha * 0.25f), static_cast<float>(area.getX() + area.getWidth() * 0.6f), static_cast<float>(area.getBottom() - 16), false);
-            g.setGradientFill(gradFill);
-            g.fillPath(fillPath);
-        }
-
-        g.setGradientFill(horizSpec);
-        g.strokePath(p, juce::PathStrokeType(1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        g.setColour(juce::Colour(0xffcbd5e1).withAlpha(strokeAlpha));
+        g.strokePath(p, juce::PathStrokeType(1.1f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
     };
 
     if (specMode == 0 || specMode == 1)
-        drawColorfulSpec(preSpectrum, 0.50f, 0.12f, true);
+        drawBackgroundRta(preSpectrum, 0.08f, 0.18f);
     if (specMode == 0 || specMode == 2)
-        drawColorfulSpec(postSpectrum, 0.92f, 0.26f, true);
+        drawBackgroundRta(postSpectrum, 0.14f, 0.30f);
 
-    drawColorfulSpec(peakHoldSpectrum, 0.45f, 0.0f, false);
+    // Rainbow horizontal gradient matching reference EQ curves
+    auto makeRainbowGradient = [&](float alphaMultiplier) -> juce::ColourGradient
+    {
+        juce::ColourGradient grad(juce::Colour(0xff06b6d4).withAlpha(alphaMultiplier), static_cast<float>(area.getX()), 0.0f,
+                                  juce::Colour(0xffef4444).withAlpha(alphaMultiplier), static_cast<float>(area.getRight()), 0.0f, false);
+        grad.addColour(0.18, juce::Colour(0xff3b82f6).withAlpha(alphaMultiplier));
+        grad.addColour(0.42, juce::Colour(0xffa855f7).withAlpha(alphaMultiplier));
+        grad.addColour(0.65, juce::Colour(0xffec4899).withAlpha(alphaMultiplier));
+        grad.addColour(0.84, juce::Colour(0xfff97316).withAlpha(alphaMultiplier));
+        return grad;
+    };
 
-    // Individual color-coded band response curves
-    const int numPts = 200;
+    const int numPts = 220;
+
+    // Individual active band fills & strokes back to 0 dB baseline
     for (int b = 0; b < PjesProEqAudioProcessor::numBands; ++b)
     {
         const auto& bp = audioProcessor.bands[static_cast<size_t>(b)];
@@ -1311,15 +1323,18 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
         shaded.lineTo(static_cast<float>(area.getRight()), zeroY);
         shaded.lineTo(static_cast<float>(area.getX()), zeroY);
         shaded.closeSubPath();
-        g.setColour(bp.colour.withAlpha(b == selectedBandIndex ? 0.25f : 0.12f));
+
+        auto bandFillGrad = makeRainbowGradient(b == selectedBandIndex ? 0.56f : 0.36f);
+        g.setGradientFill(bandFillGrad);
         g.fillPath(shaded);
 
-        g.setColour(bp.colour.withAlpha(b == selectedBandIndex ? 0.96f : 0.65f));
-        g.strokePath(bpPath, juce::PathStrokeType(b == selectedBandIndex ? 2.2f : 1.4f,
+        auto bandStrokeGrad = makeRainbowGradient(b == selectedBandIndex ? 0.98f : 0.72f);
+        g.setGradientFill(bandStrokeGrad);
+        g.strokePath(bpPath, juce::PathStrokeType(b == selectedBandIndex ? 2.0f : 1.3f,
                                                   juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
     }
 
-    // Combined response curve
+    // Combined global EQ curve & zero-line fill
     juce::Path totalPath;
     for (int i = 0; i <= numPts; ++i)
     {
@@ -1329,12 +1344,25 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
         if (i == 0) totalPath.startNewSubPath(x, y);
         else totalPath.lineTo(x, y);
     }
-    g.setColour(juce::Colour(0x5538bdf8));
-    g.strokePath(totalPath, juce::PathStrokeType(4.4f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-    g.setColour(juce::Colours::white);
-    g.strokePath(totalPath, juce::PathStrokeType(2.1f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
-    // Only band nodes 1-8
+    juce::Path totalFill(totalPath);
+    totalFill.lineTo(static_cast<float>(area.getRight()), zeroY);
+    totalFill.lineTo(static_cast<float>(area.getX()), zeroY);
+    totalFill.closeSubPath();
+
+    auto totalFillGrad = makeRainbowGradient(0.45f);
+    g.setGradientFill(totalFillGrad);
+    g.fillPath(totalFill);
+
+    // 0 dB center axis line
+    g.setColour(juce::Colour(0xff94a3b8).withAlpha(0.55f));
+    g.drawHorizontalLine(static_cast<int>(std::round(zeroY)), static_cast<float>(area.getX() + 2), static_cast<float>(area.getRight() - 2));
+
+    auto totalStrokeGrad = makeRainbowGradient(1.0f);
+    g.setGradientFill(totalStrokeGrad);
+    g.strokePath(totalPath, juce::PathStrokeType(2.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+
+    // Band nodes 1-8 only
     for (int b = 0; b < PjesProEqAudioProcessor::numBands; ++b)
     {
         const auto& bp = audioProcessor.bands[static_cast<size_t>(b)];
