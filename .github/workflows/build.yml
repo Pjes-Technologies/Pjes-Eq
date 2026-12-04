@@ -53,15 +53,18 @@ jobs:
           submodules: recursive
 
       - name: Configure CMake (Windows x64)
-        run: cmake -B build-win -A x64
+        run: cmake -B C:\b\eq -A x64
 
       - name: Build VST3 (Release)
-        run: cmake --build build-win --config Release --target PjesProEq_VST3
+        run: cmake --build C:\b\eq --config Release --target PjesProEq_VST3
 
       - name: Package Windows x64 VST3 Artifact
+        shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist-win | Out-Null
-          Get-ChildItem -Path build-win -Recurse -Filter "PJES PRO EQ.vst3" | ForEach-Object { Copy-Item $_.FullName -Destination dist-win -Recurse -Force }
+          $vst3 = Get-ChildItem -Path C:\b\eq -Recurse -Filter "PJES PRO EQ.vst3" -Directory | Select-Object -First 1
+          if (-not $vst3) { throw "PJES PRO EQ.vst3 not found under C:\b\eq" }
+          Copy-Item -Path $vst3.FullName -Destination dist-win -Recurse -Force
           Compress-Archive -Path dist-win\* -DestinationPath PJES-PRO-EQ-Windows-x64.zip -Force
 
       - uses: actions/upload-artifact@v4
