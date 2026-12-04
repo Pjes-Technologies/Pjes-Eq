@@ -1,0 +1,61 @@
+name: Build PJES EQ (macOS Intel + Windows)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-macos-intel:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Configure CMake (macOS Intel 10.13+)
+        run: |
+          cmake -B build-mac -G Xcode \
+            -DCMAKE_OSX_ARCHITECTURES=x86_64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
+
+      - name: Build AU, VST3, and Standalone
+        run: cmake --build build-mac --config Release
+
+      - name: Package macOS Artifacts
+        run: |
+          mkdir -p dist-mac
+          find build-mac -name "PJES EQ.component" -exec cp -R {} dist-mac/ \;
+          find build-mac -name "PJES EQ.vst3" -exec cp -R {} dist-mac/ \;
+          find build-mac -name "PJES EQ.app" -exec cp -R {} dist-mac/ \;
+          ditto -c -k --sequesterRsrc --keepParent dist-mac PJES-EQ-macOS-x86_64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PJES-EQ-macOS-x86_64
+          path: PJES-EQ-macOS-x86_64.zip
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Configure CMake (Windows x64)
+        run: cmake -B build-win -A x64
+
+      - name: Build VST3 and Standalone EXE
+        run: cmake --build build-win --config Release
+
+      - name: Package Windows Artifacts
+        run: |
+          New-Item -ItemType Directory -Force -Path dist-win | Out-Null
+          Get-ChildItem -Path build-win -Recurse -Filter "PJES EQ.vst3" | ForEach-Object { Copy-Item $_.FullName -Destination dist-win -Recurse -Force }
+          Get-ChildItem -Path build-win -Recurse -Filter "PJES EQ.exe" | ForEach-Object { Copy-Item $_.FullName -Destination dist-win -Force }
+          Compress-Archive -Path dist-win\* -DestinationPath PJES-EQ-Windows-x64.zip -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PJES-EQ-Windows-x64
+          path: PJES-EQ-Windows-x64.zip
