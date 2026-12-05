@@ -57,8 +57,8 @@ public:
     bool keyPressed(const juce::KeyPress&) override;
 
 private:
-    static constexpr int defaultWidth = 1080;
-    static constexpr int defaultHeight = 831;
+    static constexpr int defaultWidth = 1680;
+    static constexpr int defaultHeight = 665;
 
     PjesProEqAudioProcessor& audioProcessor;
 
@@ -113,6 +113,7 @@ private:
     juce::TextButton cardShapeButton { "~" };
     juce::TextButton cardChannelButton { "ST" };
     juce::TextButton settingsGearButton { "*" };
+    juce::ComboBox sizeScaleComboBox;
 
     juce::TextButton globalBypassButton { "BYPASS" };
     juce::TextButton autoGainButton { "AUTO" };

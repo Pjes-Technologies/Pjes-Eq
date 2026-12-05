@@ -3,6 +3,8 @@ name: Build PJES PRO EQ (macOS Intel + Windows)
 on:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
@@ -19,8 +21,11 @@ jobs:
             -DCMAKE_OSX_ARCHITECTURES=x86_64 \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
 
-      - name: Build AU and VST3 (Release)
-        run: cmake --build build-mac --config Release --target PjesProEq_AU PjesProEq_VST3
+      - name: Build DSP tests, AU and VST3 (Release)
+        run: cmake --build build-mac --config Release --target PjesProEq_DspTests PjesProEq_AU PjesProEq_VST3
+
+      - name: Run DSP tests
+        run: ctest --test-dir build-mac -C Release -R PjesProEq_DspTests --output-on-failure
 
       - name: Verify macOS Architecture and Deployment Target
         run: |
