@@ -177,7 +177,7 @@ PjesProEqAudioProcessorEditor::PjesProEqAudioProcessorEditor(PjesProEqAudioProce
 {
     setSize(defaultWidth, defaultHeight);
     setResizable(true, true);
-    setResizeLimits(720, 500, 1600, 1100);
+    setResizeLimits(720, 500, 5120, 2160);
     setWantsKeyboardFocus(true);
     setLookAndFeel(&analogButtonLnf);
 
@@ -384,6 +384,35 @@ PjesProEqAudioProcessorEditor::PjesProEqAudioProcessorEditor(PjesProEqAudioProce
             repaint();
         }
     };
+
+    addAndMakeVisible(settingsGearButton);
+
+    sizeScaleComboBox.addItemList({
+        "Mini", "Small", "Medium", "Large", "Very Large",
+        "100%", "125%", "150%", "175%", "200%", "225%", "250%", "300%"
+    }, 1);
+    sizeScaleComboBox.setSelectedId(3, juce::dontSendNotification);
+    sizeScaleComboBox.onChange = [this]()
+    {
+        switch (sizeScaleComboBox.getSelectedId())
+        {
+            case 1:  setSize(960, 665); break;   // Mini
+            case 2:  setSize(1280, 665); break;  // Small
+            case 3:  setSize(1680, 665); break;  // Medium
+            case 4:  setSize(2000, 665); break;  // Large
+            case 5:  setSize(2400, 665); break;  // Very Large
+            case 6:  setSize(1680, 665); break;  // 100%
+            case 7:  setSize(2100, 831); break;  // 125%
+            case 8:  setSize(2520, 998); break;  // 150%
+            case 9:  setSize(2940, 1164); break; // 175%
+            case 10: setSize(3360, 1330); break; // 200%
+            case 11: setSize(3780, 1496); break; // 225%
+            case 12: setSize(4200, 1663); break; // 250%
+            case 13: setSize(5040, 1995); break; // 300%
+            default: break;
+        }
+    };
+    addAndMakeVisible(sizeScaleComboBox);
 
     const juce::StringArray filterTypes { "Bell", "Low Cut", "High Cut", "Low Shelf", "High Shelf", "Notch", "Band Pass" };
     filterTypeBox.addItemList(filterTypes, 1);
@@ -628,12 +657,15 @@ void PjesProEqAudioProcessorEditor::layoutInspectorCard()
 void PjesProEqAudioProcessorEditor::resized()
 {
     auto area = getLocalBounds();
-    topBarBounds = area.removeFromTop(34);
-    bottomBarBounds = area.removeFromBottom(108);
+    topBarBounds = area.removeFromTop(28);
+    bottomBarBounds = area.removeFromBottom(88);
 
-    auto leftCol = area.removeFromLeft(56);
-    auto rightCol = area.removeFromRight(56);
-    graphBounds = area.reduced(4, 2);
+    auto leftCol = area.removeFromLeft(560);
+    auto rightCol = area.removeFromRight(560);
+    auto graphArea = area.reduced(4, 0);
+    if (graphArea.getHeight() > 545)
+        graphArea = graphArea.withTrimmedBottom(graphArea.getHeight() - 545);
+    graphBounds = graphArea;
 
     const int sideKnobH = 82;
     inputKnob.setBounds(leftCol.removeFromBottom(sideKnobH).reduced(2, 2));
@@ -705,7 +737,8 @@ void PjesProEqAudioProcessorEditor::resized()
     modeRow.removeFromLeft(4);
     channelModeButton.setBounds(modeRow.removeFromLeft(60));
 
-    settingsGearButton.setBounds(getWidth() - 26, getHeight() - 22, 18, 18);
+        sizeScaleComboBox.setBounds(getWidth() - 154, getHeight() - 24, 122, 20);
+    settingsGearButton.setBounds(getWidth() - 26, getHeight() - 23, 18, 18);
 }
 
 void PjesProEqAudioProcessorEditor::timerCallback()
