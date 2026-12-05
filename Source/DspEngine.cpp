@@ -315,48 +315,18 @@ void DspEngine::process(juce::AudioBuffer<float>& buffer, const ProcessSettings&
 
         rmsPreSum = 0.999f * rmsPreSum + 0.001f * (0.5f * (xL * xL + xR * xR));
 
-        float yL = 0.0f;
-        float yR = 0.0f;
-        int activeBandsCount = 0;
+        float yL = xL;
+        float yR = xR;
 
         for (int b = 0; b < numBands; ++b)
         {
             const auto& bs = settings.bands[static_cast<size_t>(b)];
+            if (bs.bypass || (anySolo && !bs.solo))
+                continue;
+
             const auto& bc = bandCoeffs[static_cast<size_t>(b)];
-            const float bL = bandStates[static_cast<size_t>(b)][0].processSample(xL, bc);
-            const float bR = bandStates[static_cast<size_t>(b)][1].processSample(xR, bc);
-
-            const bool bandEnabled = !bs.bypass && (!anySolo || bs.solo);
-            if (bandEnabled)
-            {
-                yL += bL;
-                yR += bR;
-                ++activeBandsCount;
-            }
-        }
-
-        if (activeBandsCount == 0 && !anySolo)
-        {
-            yL = xL;
-            yR = xR;
-        }
-        else if (activeBandsCount > 1 && !anySolo)
-        {
-            // Serial cascade across active bands
-            float cL = xL;
-            float cR = xR;
-            for (int b = 0; b < numBands; ++b)
-            {
-                const auto& bs = settings.bands[static_cast<size_t>(b)];
-                if (!bs.bypass)
-                {
-                    const auto& bc = bandCoeffs[static_cast<size_t>(b)];
-                    cL = bandStates[static_cast<size_t>(b)][0].processSample(cL, bc);
-                    cR = bandStates[static_cast<size_t>(b)][1].processSample(cR, bc);
-                }
-            }
-            yL = cL;
-            yR = cR;
+            yL = bandStates[static_cast<size_t>(b)][0].processSample(yL, bc);
+            yR = bandStates[static_cast<size_t>(b)][1].processSample(yR, bc);
         }
 
         if (settings.resonanceEnable && resAmountNorm > 0.001f)

@@ -55,3 +55,21 @@ target_link_libraries(PjesProEq PRIVATE
     juce::juce_recommended_lto_flags
     juce::juce_recommended_warning_flags
 )
+
+enable_testing()
+
+add_executable(PjesProEq_DspTests
+    Tests/DspEngineTests.cpp
+    Source/DspEngine.cpp
+)
+
+target_include_directories(PjesProEq_DspTests PRIVATE Source)
+target_compile_definitions(PjesProEq_DspTests PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+target_link_libraries(PjesProEq_DspTests PRIVATE
+    juce::juce_audio_basics
+    juce::juce_dsp
+    juce::juce_recommended_config_flags
+    juce::juce_recommended_warning_flags
+)
+
+add_test(NAME PjesProEq_DspTests COMMAND PjesProEq_DspTests)
