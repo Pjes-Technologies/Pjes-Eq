@@ -1422,48 +1422,93 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
 void PjesProEqAudioProcessorEditor::drawInspectorCard(juce::Graphics& g, juce::Rectangle<int> card)
 {
     const auto& bp = audioProcessor.bands[static_cast<size_t>(selectedBandIndex)];
-    const juce::Colour bandCol = bp.colour;
-    const float cornerR = 10.0f;
+    const auto cardF = card.toFloat();
+    const float cornerR = 8.0f;
 
-    g.setColour(juce::Colour(0x99000000));
-    g.fillRoundedRectangle(card.toFloat().translated(0.0f, 3.0f), cornerR);
+    // Layer 1: Base shadow & backplate (dark studio gray)
+    g.setColour(juce::Colour(0xa8000000));
+    g.fillRoundedRectangle(cardF.translated(0.0f, 3.0f), cornerR);
 
-    juce::ColourGradient cardGrad(juce::Colour(0xff141923).interpolatedWith(bandCol, 0.22f),
-                                   static_cast<float>(card.getX()), static_cast<float>(card.getY()),
-                                   juce::Colour(0xff0d1118).interpolatedWith(bandCol, 0.12f),
-                                   static_cast<float>(card.getX()), static_cast<float>(card.getBottom()), false);
-    g.setGradientFill(cardGrad);
-    g.fillRoundedRectangle(card.toFloat(), cornerR);
+    g.setColour(juce::Colour(0xff1e2229));
+    g.fillRoundedRectangle(cardF, cornerR);
 
-    g.setColour(bandCol.withAlpha(0.90f));
-    g.drawRoundedRectangle(card.toFloat().reduced(0.6f), cornerR, 1.4f);
+    // Layer 2: Stepped mid-gray studio chassis plate
+    const auto midPlate = cardF.reduced(1.5f, 1.5f);
+    juce::ColourGradient midGrad(juce::Colour(0xff323741), midPlate.getX(), midPlate.getY(),
+                                 juce::Colour(0xff23272f), midPlate.getX(), midPlate.getBottom(), false);
+    g.setGradientFill(midGrad);
+    g.fillRoundedRectangle(midPlate, juce::jmax(2.0f, cornerR - 1.5f));
 
-    g.setColour(juce::Colour(0xfff1f5f9));
-    g.setFont(juce::FontOptions(10.0f, juce::Font::bold));
+    // Top bevel highlight across the studio gray plate
+    g.setColour(juce::Colour(0xff6b7280).withAlpha(0.45f));
+    g.drawLine(midPlate.getX() + 6.0f, midPlate.getY() + 0.75f,
+               midPlate.getRight() - 6.0f, midPlate.getY() + 0.75f, 1.0f);
+
+    // Outer gray frame stroke
+    g.setColour(juce::Colour(0xff4b5260));
+    g.drawRoundedRectangle(cardF.reduced(0.5f), cornerR, 1.0f);
+
+    // Layer 3: Recessed readout tray
+    const auto tray = juce::Rectangle<float>(cardF.getX() + 8.0f, cardF.getY() + 24.0f,
+                                           cardF.getWidth() - 16.0f, 18.0f);
+    g.setColour(juce::Colour(0xff171a20));
+    g.fillRoundedRectangle(tray, 4.0f);
+    g.setColour(juce::Colour(0xff3f4654));
+    g.drawRoundedRectangle(tray.reduced(0.5f), 4.0f, 0.8f);
+
     const double fVal = bp.freq != nullptr ? static_cast<double>(bp.freq->load()) : 1000.0;
     const double gVal = bp.gain != nullptr ? static_cast<double>(bp.gain->load()) : 0.0;
     const double qVal = bp.q != nullptr ? static_cast<double>(bp.q->load()) : 1.0;
-    g.drawText(formatFreqLabel(fVal) + "   " + (gVal >= 0.0 ? "+" : "") + juce::String(gVal, 1) + " dB   Q " + juce::String(qVal, 2),
-               card.getX() + 10, card.getY() + 27, card.getWidth() - 20, 14, juce::Justification::left);
 
-    g.setColour(juce::Colour(0xffe2e8f0));
-    g.setFont(juce::FontOptions(9.0f, juce::Font::bold));
-    g.drawText("FREQ", cardFreqKnob.getX(), cardFreqKnob.getY() - 11, cardFreqKnob.getWidth(), 11, juce::Justification::centred);
-    g.drawText("GAIN", cardGainKnob.getX(), cardGainKnob.getY() - 11, cardGainKnob.getWidth(), 11, juce::Justification::centred);
-    g.drawText("Q", cardQKnob.getX(), cardQKnob.getY() - 11, cardQKnob.getWidth(), 11, juce::Justification::centred);
+    g.setColour(juce::Colour(0xfff1f5f9));
+    g.setFont(juce::FontOptions(10.0f, juce::Font::bold));
+    g.drawText("B" + juce::String(selectedBandIndex + 1) + "   "
+               + formatFreqLabel(fVal) + "   "
+               + (gVal >= 0.0 ? "+" : "") + juce::String(gVal, 1) + " dB   Q " + juce::String(qVal, 2),
+               tray.toNearestInt().reduced(6, 0), juce::Justification::centredLeft);
 
+    // Parameter labels over FREQ, GAIN, Q knobs in layered gray tags
+    auto drawGrayTag = [&](const juce::Component& knob, const juce::String& label)
+    {
+        if (!knob.isVisible())
+            return;
+        const auto b = knob.getBounds();
+        const float w = juce::jmax(32.0f, static_cast<float>(b.getWidth()) - 8.0f);
+        const float x = static_cast<float>(b.getCentreX()) - w * 0.5f;
+        const float y = static_cast<float>(b.getY()) - 12.0f;
+
+        g.setColour(juce::Colour(0xff1b1f26));
+        g.fillRoundedRectangle(x, y, w, 11.0f, 3.0f);
+        g.setColour(juce::Colour(0xff9ca3af));
+        g.setFont(juce::FontOptions(8.5f, juce::Font::bold));
+        g.drawText(label, juce::roundToInt(x), juce::roundToInt(y), juce::roundToInt(w), 11, juce::Justification::centred);
+    };
+
+    drawGrayTag(cardFreqKnob, "FREQ");
+    drawGrayTag(cardGainKnob, "GAIN");
+    drawGrayTag(cardQKnob,    "Q");
+
+    // Layer 4: Dynamics / gain-reduction well in layered gray
     const int compX = card.getX() + 216;
     const int compW = 116;
-    g.drawText("COMP / DYN", compX, card.getY() + 42, compW, 11, juce::Justification::left);
+    g.setColour(juce::Colour(0xffcbd5e1));
+    g.setFont(juce::FontOptions(8.5f, juce::Font::bold));
+    g.drawText("COMP / DYN", compX, card.getY() + 44, compW, 11, juce::Justification::left);
 
     const float grNorm = juce::jlimit(0.0f, 1.0f, std::abs(simulatedGainReductionDb) / 18.0f);
-    const int grBarY = card.getBottom() - 14;
-    g.setColour(juce::Colour(0xff0b0f17));
-    g.fillRect(compX, grBarY, compW, 8);
-    g.setColour(juce::Colour(0xfff59e0b));
-    g.fillRect(compX, grBarY, juce::roundToInt(grNorm * compW), 8);
-    g.setColour(juce::Colour(0xff475569));
-    g.drawRect(compX, grBarY, compW, 8, 1);
+    const int grBarY = card.getBottom() - 15;
+    const auto grRect = juce::Rectangle<float>(static_cast<float>(compX), static_cast<float>(grBarY),
+                                             static_cast<float>(compW), 9.0f);
+
+    g.setColour(juce::Colour(0xff15181e));
+    g.fillRoundedRectangle(grRect, 3.0f);
+    if (grNorm > 0.005f)
+    {
+        g.setColour(juce::Colour(0xff9ca3af));
+        g.fillRoundedRectangle(grRect.reduced(1.0f).withWidth(juce::jmax(2.0f, grNorm * (grRect.getWidth() - 2.0f))), 2.0f);
+    }
+    g.setColour(juce::Colour(0xff4b5260));
+    g.drawRoundedRectangle(grRect, 3.0f, 0.9f);
 }
 
 void PjesProEqAudioProcessorEditor::paint(juce::Graphics& g)
