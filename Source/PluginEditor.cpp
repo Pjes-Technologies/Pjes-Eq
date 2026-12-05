@@ -1294,14 +1294,29 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
 
     auto isBandActiveOnGraph = [&](int b) -> bool
     {
+        if (b < 0 || b >= PjesProEqAudioProcessor::numBands)
+            return false;
+
         const auto& bp = audioProcessor.bands[static_cast<size_t>(b)];
         const bool bypassed = bp.bypass != nullptr ? (bp.bypass->load() > 0.5f) : false;
         if (bypassed)
             return false;
-        if (b == selectedBandIndex)
+
+        if (b == selectedBandIndex || b == draggedBandIndex)
             return true;
+
         const double gDb = bp.gain != nullptr ? static_cast<double>(bp.gain->load()) : 0.0;
-        return std::abs(gDb) > 0.05;
+        if (std::abs(gDb) > 0.05)
+            return true;
+
+        if (bp.filterType != nullptr)
+        {
+            const int fType = static_cast<int>(bp.filterType->load());
+            if (fType == 1 || fType == 2 || fType == 5 || fType == 6)
+                return true;
+        }
+
+        return false;
     };
 
     const int numPts = 220;
