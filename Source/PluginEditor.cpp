@@ -1342,9 +1342,9 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
         if (std::abs(gDb) > 0.05)
             return true;
 
-        if (bp.filterType != nullptr)
+        if (bp.type != nullptr)
         {
-            const int fType = static_cast<int>(bp.filterType->load());
+            const int fType = static_cast<int>(bp.type->load());
             if (fType == 1 || fType == 2 || fType == 5 || fType == 6)
                 return true;
         }
