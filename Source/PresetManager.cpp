@@ -36,7 +36,7 @@ juce::ValueTree PresetManager::createBaseState() const
         if (auto pType = copy.getChildWithProperty("id", prefix + "type"); pType.isValid())
             pType.setProperty("value", 0, nullptr);
         if (auto pBypass = copy.getChildWithProperty("id", prefix + "bypass"); pBypass.isValid())
-            pBypass.setProperty("value", b > 5 ? 1.0f : 0.0f, nullptr);
+            pBypass.setProperty("value", 1.0f, nullptr);
         if (auto pSolo = copy.getChildWithProperty("id", prefix + "solo"); pSolo.isValid())
             pSolo.setProperty("value", 0.0f, nullptr);
     }

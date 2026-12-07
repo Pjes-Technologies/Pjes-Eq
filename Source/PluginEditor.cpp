@@ -193,6 +193,20 @@ PjesProEqAudioProcessorEditor::PjesProEqAudioProcessorEditor(PjesProEqAudioProce
         const auto text = presetBox.getText();
         if (text.isNotEmpty() && audioProcessor.presetManager.loadPresetByName(text))
         {
+            selectedBandIndex = 0;
+
+            for (int i = 0; i < PjesProEqAudioProcessor::numBands; ++i)
+            {
+                const auto& bp = audioProcessor.bands[static_cast<size_t>(i)];
+
+                if (bp.bypass == nullptr || bp.bypass->load() <= 0.5f)
+                {
+                    selectedBandIndex = i;
+                    break;
+                }
+            }
+
+            draggedBandIndex = -1;
             attachSelectedBandControls();
             repaint();
         }
@@ -821,9 +835,13 @@ int PjesProEqAudioProcessorEditor::hitTestBandNode(juce::Point<float> pt) const
     for (int i = 0; i < PjesProEqAudioProcessor::numBands; ++i)
     {
         const auto& bp = audioProcessor.bands[static_cast<size_t>(i)];
+
+        if (bp.bypass != nullptr && bp.bypass->load() > 0.5f)
+            continue;
+
         const double f = bp.freq != nullptr ? static_cast<double>(bp.freq->load()) : 1000.0;
-        const double g = bp.gain != nullptr ? static_cast<double>(bp.gain->load()) : 0.0;
-        const juce::Point<float> nodePt(freqToX(f), gainToY(g));
+        const float nodeY = gainToY(evaluateBandMagnitudeDb(i, f));
+        const juce::Point<float> nodePt(freqToX(f), nodeY);
         if (nodePt.getDistanceFrom(pt) <= 13.0f)
             return i;
     }
@@ -957,11 +975,28 @@ void PjesProEqAudioProcessorEditor::mouseDrag(const juce::MouseEvent& e)
         return;
 
     const double newFreq = juce::jlimit(kMinFreq, kMaxFreq, xToFreq(e.position.x));
-    const double newGain = juce::jlimit(kMinGain, kMaxGain, yToGain(e.position.y));
+    const auto& band = audioProcessor.bands[static_cast<size_t>(draggedBandIndex)];
+    const int filterType = band.type != nullptr
+        ? static_cast<int>(band.type->load()) : 0;
+
+    const double currentGain = band.gain != nullptr
+        ? static_cast<double>(band.gain->load()) : 0.0;
+
+    double newGain = currentGain;
+    const double targetResponseDb = yToGain(e.position.y);
+
+    if (filterType == 0)
+        newGain = targetResponseDb;       // Bell
+    else if (filterType == 3 || filterType == 4)
+        newGain = targetResponseDb * 2.0; // Low Shelf / High Shelf
+
+    newGain = juce::jlimit(kMinGain, kMaxGain, newGain);
+
     const auto pfx = "band" + juce::String(draggedBandIndex + 1) + "_";
 
     if (auto* pF = audioProcessor.apvts.getParameter(pfx + "freq"))
         pF->setValueNotifyingHost(pF->convertTo0to1(static_cast<float>(newFreq)));
+
     if (auto* pG = audioProcessor.apvts.getParameter(pfx + "gain"))
         pG->setValueNotifyingHost(pG->convertTo0to1(static_cast<float>(newGain)));
     repaint();
@@ -1335,21 +1370,9 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
         if (bypassed)
             return false;
 
-        if (b == selectedBandIndex || b == draggedBandIndex)
-            return true;
-
-        const double gDb = bp.gain != nullptr ? static_cast<double>(bp.gain->load()) : 0.0;
-        if (std::abs(gDb) > 0.05)
-            return true;
-
-        if (bp.type != nullptr)
-        {
-            const int fType = static_cast<int>(bp.type->load());
-            if (fType == 1 || fType == 2 || fType == 5 || fType == 6)
-                return true;
-        }
-
-        return false;
+        // Every enabled band must have a visible curve and node,
+        // including flat or zero-gain bands.
+        return true;
     };
 
     const int numPts = 220;
@@ -1417,9 +1440,8 @@ void PjesProEqAudioProcessorEditor::drawSpectrumAndCurves(juce::Graphics& g, juc
 
         const auto& bp = audioProcessor.bands[static_cast<size_t>(b)];
         const double f = bp.freq != nullptr ? static_cast<double>(bp.freq->load()) : 1000.0;
-        const double gDb = bp.gain != nullptr ? static_cast<double>(bp.gain->load()) : 0.0;
         const float cx = freqToX(f);
-        const float cy = gainToY(gDb);
+        const float cy = gainToY(evaluateBandMagnitudeDb(b, f));
         const bool isSelected = (b == selectedBandIndex);
 
         const float r = isSelected ? 10.5f : 8.0f;
