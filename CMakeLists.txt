@@ -38,6 +38,7 @@ target_sources(PjesProEq PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.h
     Source/PluginEditor.cpp
+    Source/PluginEditorImplementation.cpp
 )
 
 target_compile_definitions(PjesProEq PUBLIC
