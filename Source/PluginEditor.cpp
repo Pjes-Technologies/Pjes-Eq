@@ -671,92 +671,134 @@ void PjesProEqAudioProcessorEditor::layoutInspectorCard()
 void PjesProEqAudioProcessorEditor::resized()
 {
     auto area = getLocalBounds();
+
     topBarBounds = area.removeFromTop(28);
     bottomBarBounds = area.removeFromBottom(88);
 
-    auto leftCol = area.removeFromLeft(280);
-    auto rightCol = area.removeFromRight(280);
-    auto graphArea = area.reduced(4, 0);
-    if (graphArea.getHeight() > 545)
-        graphArea = graphArea.withTrimmedBottom(graphArea.getHeight() - 545);
-    graphBounds = graphArea;
+    // Narrow side rails leave the majority of the interface for the EQ graph.
+    auto leftCol = area.removeFromLeft(96);
+    auto rightCol = area.removeFromRight(96);
 
-    const int sideKnobH = 82;
-    inputKnob.setBounds(leftCol.removeFromBottom(sideKnobH).reduced(2, 2));
-    const auto leftMeterArea = leftCol.reduced(4, 3);
+    graphBounds = area.reduced(4, 6);
+
+    // Exactly one stereo meter and one gain control in each side rail.
+    constexpr int sideKnobH = 82;
+
+    auto leftKnobArea = leftCol.removeFromBottom(sideKnobH);
+    inputKnob.setBounds(leftKnobArea.reduced(2, 2));
+
+    const auto leftMeterArea = leftCol.reduced(8, 3);
     leftMeterBounds = leftMeterArea.withWidth(56)
         .withX(leftMeterArea.getCentreX() - 28);
 
-    outputKnob.setBounds(rightCol.removeFromBottom(sideKnobH).reduced(2, 2));
-    const auto rightMeterArea = rightCol.reduced(4, 3);
+    auto rightKnobArea = rightCol.removeFromBottom(sideKnobH);
+    outputKnob.setBounds(rightKnobArea.reduced(2, 2));
+
+    const auto rightMeterArea = rightCol.reduced(8, 3);
     rightMeterBounds = rightMeterArea.withWidth(56)
         .withX(rightMeterArea.getCentreX() - 28);
 
     layoutInspectorCard();
 
-    auto topRow = topBarBounds.withTrimmedLeft(128).withTrimmedRight(104).reduced(0, 5);
+    // Header preset and workflow controls.
+    auto topRow = topBarBounds.withTrimmedLeft(128)
+                              .withTrimmedRight(104)
+                              .reduced(0, 5);
+
     presetBox.setBounds(topRow.removeFromLeft(140));
     topRow.removeFromLeft(4);
+
     savePresetButton.setBounds(topRow.removeFromLeft(46));
     topRow.removeFromLeft(3);
+
     resetFlatButton.setBounds(topRow.removeFromLeft(40));
     topRow.removeFromLeft(6);
+
     slotAButton.setBounds(topRow.removeFromLeft(24));
     topRow.removeFromLeft(2);
+
     slotBButton.setBounds(topRow.removeFromLeft(24));
     topRow.removeFromLeft(2);
+
     abToggleButton.setBounds(topRow.removeFromLeft(32));
     topRow.removeFromLeft(6);
+
     undoButton.setBounds(topRow.removeFromLeft(42));
     topRow.removeFromLeft(2);
+
     redoButton.setBounds(topRow.removeFromLeft(42));
     topRow.removeFromLeft(6);
+
     aiBalanceButton.setBounds(topRow.removeFromLeft(72));
 
-    auto bot = bottomBarBounds.reduced(56, 6).withTrimmedTop(10);
+    // Main control panel occupies the central graph width only.
+    auto centralControls = bottomBarBounds
+        .withX(graphBounds.getX())
+        .withWidth(graphBounds.getWidth())
+        .reduced(12, 5);
 
+    auto bot = centralControls.withTrimmedTop(10);
+
+    // Left-side global controls.
     auto midLeft = bot.removeFromLeft(216);
+
     auto topToggles = midLeft.removeFromTop(26);
     globalBypassButton.setBounds(topToggles.removeFromLeft(66));
     topToggles.removeFromLeft(4);
+
     autoGainButton.setBounds(topToggles.removeFromLeft(54));
     topToggles.removeFromLeft(4);
+
     resonanceButton.setBounds(topToggles.removeFromLeft(50));
 
     auto botLeftRow = midLeft.removeFromTop(26).withTrimmedTop(3);
+
     scaleKnob.setBounds(botLeftRow.removeFromLeft(50));
     botLeftRow.removeFromLeft(5);
+
     prevBandButton.setBounds(botLeftRow.removeFromLeft(26));
     botLeftRow.removeFromLeft(3);
+
     nextBandButton.setBounds(botLeftRow.removeFromLeft(26));
     botLeftRow.removeFromLeft(5);
+
     sibilanceButton.setBounds(botLeftRow.removeFromLeft(74));
 
-    const int knobGroupW = 228;
-    const int knobGroupX = (getWidth() - knobGroupW) / 2;
-    const int knobTop = bottomBarBounds.getY() + 16;
-    const int knobH = 84;
+    // Central frequency, gain and Q controls align with the graph centre.
+    constexpr int knobGroupW = 228;
+    const int knobGroupX = graphBounds.getCentreX() - knobGroupW / 2;
+    const int knobTop = bottomBarBounds.getY() + 30;
+    constexpr int knobH = 54;
+
     freqKnob.setBounds(knobGroupX, knobTop, 72, knobH);
     gainKnob.setBounds(knobGroupX + 78, knobTop, 72, knobH);
     qKnob.setBounds(knobGroupX + 156, knobTop, 72, knobH);
 
-    auto rightArea = bottomBarBounds.removeFromRight(258).reduced(4, 10);
+    // Right-side processing controls. Use a local rectangle;
+    // never modify bottomBarBounds while laying out children.
+    auto rightArea = bot.removeFromRight(258);
+
     auto phaseRow = rightArea.removeFromTop(26);
     zeroLatButton.setBounds(phaseRow.removeFromLeft(68));
     phaseRow.removeFromLeft(4);
+
     naturalPhaseButton.setBounds(phaseRow.removeFromLeft(68));
     phaseRow.removeFromLeft(4);
+
     linearPhaseButton.setBounds(phaseRow.removeFromLeft(64));
 
     auto modeRow = rightArea.removeFromTop(26).withTrimmedTop(3);
     filterTypeBox.setBounds(modeRow.removeFromLeft(80));
     modeRow.removeFromLeft(4);
+
     spectrumModeBox.setBounds(modeRow.removeFromLeft(80));
     modeRow.removeFromLeft(4);
+
     channelModeButton.setBounds(modeRow.removeFromLeft(60));
 
-        sizeScaleComboBox.setBounds(getWidth() - 154, getHeight() - 24, 122, 20);
-    settingsGearButton.setBounds(getWidth() - 26, getHeight() - 23, 18, 18);
+    // Keep sizing and settings controls in the free area of the top bar.
+    sizeScaleComboBox.setBounds(getWidth() - 260, 4, 122, 20);
+    settingsGearButton.setBounds(getWidth() - 130, 5, 18, 18);
 }
 
 void PjesProEqAudioProcessorEditor::timerCallback()
@@ -1606,31 +1648,83 @@ void PjesProEqAudioProcessorEditor::paint(juce::Graphics& g)
     if (showInspectorCard)
         drawInspectorCard(g, inspectorCardBounds);
 
+    // Central EQ control panel, aligned to the spectrum graph.
+    const auto centralPanel = bottomBarBounds
+        .withX(graphBounds.getX())
+        .withWidth(graphBounds.getWidth());
+
     g.setColour(juce::Colour(0xff11151f));
-    g.fillRect(bottomBarBounds);
+    g.fillRect(centralPanel);
+
     g.setColour(juce::Colour(0xff2a3346));
-    g.drawHorizontalLine(bottomBarBounds.getY(), 0.0f, static_cast<float>(getWidth()));
+    g.drawHorizontalLine(
+        bottomBarBounds.getY(),
+        static_cast<float>(graphBounds.getX()),
+        static_cast<float>(graphBounds.getRight()));
+
+    // Separate the two meter rails visually from the central workspace.
+    g.setColour(juce::Colour(0xff263044));
+    g.drawVerticalLine(
+        graphBounds.getX() - 1,
+        static_cast<float>(topBarBounds.getBottom()),
+        static_cast<float>(bottomBarBounds.getBottom()));
+
+    g.drawVerticalLine(
+        graphBounds.getRight(),
+        static_cast<float>(topBarBounds.getBottom()),
+        static_cast<float>(bottomBarBounds.getBottom()));
 
     const auto& bp = audioProcessor.bands[static_cast<size_t>(selectedBandIndex)];
-    const int typeIdx = bp.type != nullptr ? static_cast<int>(bp.type->load()) : 0;
-    const juce::String typeNames[] = { "BELL", "LOW CUT", "HIGH CUT", "LOW SHELF", "HIGH SHELF", "NOTCH", "BAND PASS" };
-    const juce::String bandHeader = "BAND " + juce::String(selectedBandIndex + 1) + "  "
+    const int typeIdx = bp.type != nullptr
+        ? static_cast<int>(bp.type->load()) : 0;
+
+    const juce::String typeNames[] = {
+        "BELL", "LOW CUT", "HIGH CUT", "LOW SHELF",
+        "HIGH SHELF", "NOTCH", "BAND PASS"
+    };
+
+    const juce::String bandHeader =
+        "BAND " + juce::String(selectedBandIndex + 1) + "  "
         + typeNames[juce::jlimit(0, 6, typeIdx)];
 
     g.setColour(juce::Colour(0xff38bdf8));
     g.setFont(juce::FontOptions(10.0f, juce::Font::bold));
-    g.drawText(bandHeader, (getWidth() - 230) / 2, bottomBarBounds.getY() + 2, 230, 13, juce::Justification::centred);
 
-    const int knobGroupW = 228;
-    const int knobGroupX = (getWidth() - knobGroupW) / 2;
+    g.drawText(
+        bandHeader,
+        graphBounds.getCentreX() - 115,
+        bottomBarBounds.getY() + 2,
+        230,
+        13,
+        juce::Justification::centred);
+
+    const int knobGroupX = graphBounds.getCentreX() - 114;
+
     g.setColour(juce::Colour(0xffe2e8f0));
     g.setFont(juce::FontOptions(9.5f, juce::Font::bold));
-    g.drawText("FREQ", knobGroupX, bottomBarBounds.getY() + 13, 72, 11, juce::Justification::centred);
-    g.drawText("GAIN", knobGroupX + 78, bottomBarBounds.getY() + 13, 72, 11, juce::Justification::centred);
-    g.drawText("Q", knobGroupX + 156, bottomBarBounds.getY() + 13, 72, 11, juce::Justification::centred);
 
-    g.drawText("INPUT", inputKnob.getX(), inputKnob.getY() - 10, inputKnob.getWidth(), 11, juce::Justification::centred);
-    g.drawText("OUTPUT", outputKnob.getX(), outputKnob.getY() - 10, outputKnob.getWidth(), 11, juce::Justification::centred);
+    g.drawText("FREQ", knobGroupX,
+        bottomBarBounds.getY() + 17, 72, 11,
+        juce::Justification::centred);
+
+    g.drawText("GAIN", knobGroupX + 78,
+        bottomBarBounds.getY() + 17, 72, 11,
+        juce::Justification::centred);
+
+    g.drawText("Q", knobGroupX + 156,
+        bottomBarBounds.getY() + 17, 72, 11,
+        juce::Justification::centred);
+
+    // Side gain labels remain beneath their corresponding meter rails.
+    g.drawText("INPUT",
+        inputKnob.getX(), inputKnob.getY() - 10,
+        inputKnob.getWidth(), 11,
+        juce::Justification::centred);
+
+    g.drawText("OUTPUT",
+        outputKnob.getX(), outputKnob.getY() - 10,
+        outputKnob.getWidth(), 11,
+        juce::Justification::centred);
 
     g.setColour(juce::Colour(0xff64748b));
     g.setFont(juce::FontOptions(9.0f));
