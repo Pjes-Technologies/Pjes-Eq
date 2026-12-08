@@ -674,8 +674,8 @@ void PjesProEqAudioProcessorEditor::resized()
     topBarBounds = area.removeFromTop(28);
     bottomBarBounds = area.removeFromBottom(88);
 
-    auto leftCol = area.removeFromLeft(560);
-    auto rightCol = area.removeFromRight(560);
+    auto leftCol = area.removeFromLeft(280);
+    auto rightCol = area.removeFromRight(280);
     auto graphArea = area.reduced(4, 0);
     if (graphArea.getHeight() > 545)
         graphArea = graphArea.withTrimmedBottom(graphArea.getHeight() - 545);
@@ -683,10 +683,14 @@ void PjesProEqAudioProcessorEditor::resized()
 
     const int sideKnobH = 82;
     inputKnob.setBounds(leftCol.removeFromBottom(sideKnobH).reduced(2, 2));
-    leftMeterBounds = leftCol.reduced(4, 3);
+    const auto leftMeterArea = leftCol.reduced(4, 3);
+    leftMeterBounds = leftMeterArea.withWidth(56)
+        .withX(leftMeterArea.getCentreX() - 28);
 
     outputKnob.setBounds(rightCol.removeFromBottom(sideKnobH).reduced(2, 2));
-    rightMeterBounds = rightCol.reduced(4, 3);
+    const auto rightMeterArea = rightCol.reduced(4, 3);
+    rightMeterBounds = rightMeterArea.withWidth(56)
+        .withX(rightMeterArea.getCentreX() - 28);
 
     layoutInspectorCard();
 
