@@ -5,6 +5,15 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+if (NOT APPLE AND NOT WIN32)
+    message(FATAL_ERROR "PJES PRO EQ supports macOS and Windows only.")
+endif()
+
+set(PJES_PLUGIN_FORMATS VST3)
+if (APPLE)
+    list(APPEND PJES_PLUGIN_FORMATS AU)
+endif()
+
 include(FetchContent)
 FetchContent_Declare(
     JUCE
@@ -25,7 +34,7 @@ juce_add_plugin(PjesProEq
     COPY_PLUGIN_AFTER_BUILD FALSE
     PLUGIN_MANUFACTURER_CODE Pjes
     PLUGIN_CODE PjEq
-    FORMATS AU VST3
+    FORMATS ${PJES_PLUGIN_FORMATS}
     PRODUCT_NAME "PJES PRO EQ"
 )
 

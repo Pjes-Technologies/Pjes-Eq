@@ -59,6 +59,7 @@ public:
     void copyPreSpectrum(std::array<float, numSpectrumBins>& dest) const noexcept;
     void copyPostSpectrum(std::array<float, numSpectrumBins>& dest) const noexcept;
     double getSampleRate() const noexcept { return sampleRateHz; }
+    int getLatencySamples() const noexcept { return lookaheadSamples; }
 
 private:
     struct BiquadCoeffs

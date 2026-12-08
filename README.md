@@ -8,6 +8,7 @@ resonance suppression, and de-essing.
 
 - CMake 3.22 or newer
 - A C++17 compiler
+- macOS or Windows
 - VST3 SDK headers are provided by JUCE when building the VST3 format
 
 ## Build

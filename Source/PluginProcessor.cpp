@@ -237,6 +237,7 @@ bool PjesProEqAudioProcessor::isBusesLayoutSupported(const BusesLayout& layouts)
 void PjesProEqAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
 {
     dspEngine.prepare(sampleRate, samplesPerBlock, juce::jmax(1, getTotalNumOutputChannels()));
+    setLatencySamples(dspEngine.getLatencySamples());
 }
 
 void PjesProEqAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)

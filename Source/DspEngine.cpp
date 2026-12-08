@@ -373,13 +373,13 @@ void DspEngine::process(juce::AudioBuffer<float>& buffer, const ProcessSettings&
         const float preLimL = yL * compGainLin * outGainLin;
         const float preLimR = yR * compGainLin * outGainLin;
 
-        // Write into 5 ms lookahead buffer & read delayed sample
+        // Read the oldest sample before overwriting it.
+        // This produces exactly lookaheadSamples of delay.
         const int idx = lookaheadWritePos;
+        const float delayedL = lookaheadBuffer[0][static_cast<size_t>(idx)];
+        const float delayedR = lookaheadBuffer[1][static_cast<size_t>(idx)];
         lookaheadBuffer[0][static_cast<size_t>(idx)] = preLimL;
         lookaheadBuffer[1][static_cast<size_t>(idx)] = preLimR;
-        const int readIdx = (idx + 1) % lookaheadSamples;
-        const float delayedL = lookaheadBuffer[0][static_cast<size_t>(readIdx)];
-        const float delayedR = lookaheadBuffer[1][static_cast<size_t>(readIdx)];
         lookaheadWritePos = (idx + 1) % lookaheadSamples;
 
         const float peakCandidate = std::max(std::abs(preLimL), std::max(std::abs(preLimR), std::max(std::abs(delayedL), std::abs(delayedR))));

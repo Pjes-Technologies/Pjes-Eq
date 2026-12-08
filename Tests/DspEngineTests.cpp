@@ -69,6 +69,43 @@ float measureBellFilterRms(int activeBands)
 
     return static_cast<float>(std::sqrt(sumSquares / measuredSamples));
 }
+
+int measureImpulseDelay()
+{
+    constexpr double sampleRate = 48000.0;
+    constexpr int blockSize = 64;
+
+    DspEngine engine;
+    engine.prepare(sampleRate, blockSize, 2);
+
+    DspEngine::ProcessSettings settings;
+    for (auto& band : settings.bands)
+        band.bypass = true;
+
+    juce::AudioBuffer<float> buffer(2, blockSize);
+
+    for (int block = 0; block < 8; ++block)
+    {
+        buffer.clear();
+
+        if (block == 0)
+        {
+            buffer.setSample(0, 0, 0.25f);
+            buffer.setSample(1, 0, 0.25f);
+        }
+
+        engine.process(buffer, settings);
+
+        for (int sample = 0; sample < blockSize; ++sample)
+        {
+            if (std::abs(buffer.getSample(0, sample)) > 1.0e-12f)
+                return block * blockSize + sample;
+        }
+    }
+
+    return -1;
+}
+
 }
 
 int main()
@@ -124,6 +161,10 @@ int main()
             if (std::abs(bypassBuffer.getSample(channel, sample)
                          - original.getSample(channel, sample)) > 1.0e-7f)
                 return fail("Global bypass changed the audio buffer.");
+
+    const int measuredDelay = measureImpulseDelay();
+    if (measuredDelay != 240)
+        return fail("Lookahead impulse delay was not exactly 240 samples at 48 kHz.");
 
     juce::Logger::writeToLog("PjesProEq DSP tests passed.");
     return 0;
