@@ -530,12 +530,60 @@ PjesProEqAudioProcessorEditor::PjesProEqAudioProcessorEditor(PjesProEqAudioProce
     setupBtn(savePresetButton);
     savePresetButton.onClick = [this]()
     {
-        const auto name = "Custom " + juce::String(audioProcessor.presetManager.getUserPresetNames().size() + 1);
-        if (audioProcessor.presetManager.saveUserPreset(name))
-        {
-            rebuildPresetList();
-            presetBox.setText(name, juce::dontSendNotification);
-        }
+        auto* alert = new juce::AlertWindow(
+            "Save Preset",
+            "Enter a name for your new preset.",
+            juce::AlertWindow::NoIcon);
+
+        alert->addTextEditor("presetName", "", "Preset name:");
+        alert->addButton("Save", 1, juce::KeyPress(juce::KeyPress::returnKey));
+        alert->addButton("Cancel", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+
+        juce::Component::SafePointer<PjesProEqAudioProcessorEditor> safeThis(this);
+        juce::Component::SafePointer<juce::AlertWindow> safeAlert(alert);
+
+        alert->enterModalState(
+            true,
+            juce::ModalCallbackFunction::create(
+                [safeThis, safeAlert](int result)
+                {
+                    if (result != 1 || safeThis == nullptr || safeAlert == nullptr)
+                        return;
+
+                    const auto name = safeAlert->getTextEditorContents("presetName").trim();
+
+                    if (name.isEmpty())
+                    {
+                        juce::AlertWindow::showMessageBoxAsync(
+                            juce::AlertWindow::WarningIcon,
+                            "Invalid Preset Name",
+                            "Please enter a preset name.");
+                        return;
+                    }
+
+                    if (safeThis->audioProcessor.presetManager.getAllPresetNames().contains(name))
+                    {
+                        juce::AlertWindow::showMessageBoxAsync(
+                            juce::AlertWindow::WarningIcon,
+                            "Preset Already Exists",
+                            "A preset with this name already exists. Please choose another name.");
+                        return;
+                    }
+
+                    if (safeThis->audioProcessor.presetManager.saveUserPreset(name))
+                    {
+                        safeThis->rebuildPresetList();
+                        safeThis->presetBox.setText(name, juce::dontSendNotification);
+                    }
+                    else
+                    {
+                        juce::AlertWindow::showMessageBoxAsync(
+                            juce::AlertWindow::WarningIcon,
+                            "Save Failed",
+                            "The preset could not be saved.");
+                    }
+                }),
+            true);
     };
 
     setupBtn(resetFlatButton);
