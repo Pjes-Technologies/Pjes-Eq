@@ -391,7 +391,6 @@ private:
         ResultRow row;
         row.y = y;
         row.button = std::make_unique<juce::TextButton>(name);
-        row.button->setJustificationType(juce::Justification::centredLeft);
         row.button->setColour(juce::TextButton::buttonColourId,
                               juce::Colour(0xff172131));
         row.button->setColour(juce::TextButton::buttonOnColourId,
