@@ -14,6 +14,7 @@ public:
     };
 
     explicit AnalogKnobLookAndFeel(Style knobStyle) : style(knobStyle) {}
+    void setScale(float newScale) { scale = newScale; }
 
     void drawRotarySlider(juce::Graphics& g, int x, int y, int width, int height,
                           float sliderPosProportional, float rotaryStartAngle,
@@ -21,11 +22,13 @@ public:
 
 private:
     Style style;
+    float scale = 1.0f;
 };
 
 class AnalogButtonLookAndFeel : public juce::LookAndFeel_V4
 {
 public:
+    void setScale(float newScale) { scale = newScale; }
     void drawButtonBackground(juce::Graphics& g, juce::Button& button,
                               const juce::Colour& backgroundColour,
                               bool shouldDrawButtonAsHighlighted,
@@ -34,6 +37,9 @@ public:
     void drawButtonText(juce::Graphics& g, juce::TextButton& button,
                         bool shouldDrawButtonAsHighlighted,
                         bool shouldDrawButtonAsDown) override;
+
+private:
+    float scale = 1.0f;
 };
 
 class PjesProEqAudioProcessorEditor : public juce::AudioProcessorEditor,
@@ -57,7 +63,7 @@ public:
     bool keyPressed(const juce::KeyPress&) override;
 
 private:
-    static constexpr int defaultWidth = 1680;
+    static constexpr int defaultWidth = 960;
     static constexpr int defaultHeight = 665;
 
     PjesProEqAudioProcessor& audioProcessor;
@@ -163,8 +169,9 @@ private:
     float outputPeakHoldL = 0.0f;
     float outputPeakHoldR = 0.0f;
     float simulatedGainReductionDb = 0.0f;
-    juce::Point<int> cardDragOffset { 0, 0 };
+    juce::Point<float> cardDragOffset { 0.0f, 0.0f };
     juce::Point<float> customCardTopLeft { -1.0f, -1.0f };
+    float uiScale = 1.0f;
     float curveScalePercent = 100.0f;
     bool hoverInGraph = false;
     double hoverFreqHz = 1000.0;
