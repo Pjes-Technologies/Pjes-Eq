@@ -64,21 +64,12 @@ void PresetManager::applyBandSnapshot(juce::ValueTree& state, int bandIndex1Base
 
 void PresetManager::initialiseDefaultState()
 {
-    auto state = createBaseState();
-    applyBandSnapshot(state, 1, 65.0,    2.5,  0.9, 0, false, false);
-    applyBandSnapshot(state, 2, 250.0,  -2.0,  1.2, 0, false, false);
-    applyBandSnapshot(state, 3, 1000.0,  1.5,  1.0, 0, false, false);
-    applyBandSnapshot(state, 4, 4200.0,  3.0,  1.1, 0, false, false);
-    applyBandSnapshot(state, 5, 11000.0,-1.5,  0.8, 0, false, false);
-    valueTreeState.replaceState(state);
+    valueTreeState.replaceState(createBaseState());
 }
 
 void PresetManager::resetToFlat()
 {
-    auto state = createBaseState();
-    for (int b = 1; b <= 8; ++b)
-        applyBandSnapshot(state, b, 1000.0, 0.0, 1.0, 0, false, false);
-    valueTreeState.replaceState(state);
+    valueTreeState.replaceState(createBaseState());
 }
 
 void PresetManager::buildFactoryPresets()
@@ -88,80 +79,260 @@ void PresetManager::buildFactoryPresets()
     struct PresetSpec
     {
         const char* name;
+        const char* category;
         struct BandSpec { int band; double f; double g; double q; int type; bool bypass; };
         std::initializer_list<BandSpec> bands;
     };
 
     const PresetSpec specs[] = {
-        { "Vocal Clarity", {
+        { "Vocal Clarity", "Vocals", {
             { 1, 90.0, -2.5, 1.0, 1, false },
             { 2, 260.0, -1.8, 1.4, 0, false },
             { 3, 2800.0, 2.8, 1.2, 0, false },
             { 4, 6500.0, 2.2, 1.0, 0, false },
             { 5, 12500.0, 2.5, 0.8, 4, false }
         }},
-        { "Vocal Presence", {
+        { "Vocal Presence", "Vocals", {
             { 1, 85.0, -2.0, 1.0, 1, false },
             { 2, 320.0, -1.5, 1.3, 0, false },
             { 3, 3800.0, 3.6, 1.1, 0, false },
             { 4, 8200.0, 2.4, 1.2, 0, false },
             { 5, 14000.0, 3.0, 0.75, 4, false }
         }},
-        { "Warm Vocals", {
+        { "Warm Vocals", "Vocals", {
             { 1, 110.0, 1.8, 0.85, 3, false },
             { 2, 240.0, 1.5, 1.0, 0, false },
             { 3, 1800.0, -1.2, 1.3, 0, false },
             { 4, 5200.0, 1.2, 1.1, 0, false },
             { 5, 11500.0, -1.8, 0.8, 4, false }
         }},
-        { "Podcast Voice", {
+        { "Podcast Voice", "Vocals", {
             { 1, 80.0, -3.0, 1.1, 1, false },
             { 2, 160.0, 2.2, 0.9, 0, false },
             { 3, 420.0, -2.2, 1.5, 0, false },
             { 4, 3200.0, 2.6, 1.1, 0, false },
             { 5, 9500.0, 1.6, 0.9, 4, false }
         }},
-        { "Bass Enhancement", {
+        { "Bass Enhancement", "Bass", {
             { 1, 48.0, 3.5, 0.8, 3, false },
             { 2, 95.0, 2.4, 1.1, 0, false },
             { 3, 280.0, -2.5, 1.4, 0, false },
             { 4, 800.0, 1.2, 1.0, 0, false },
             { 5, 12000.0, -1.0, 0.8, 4, false }
         }},
-        { "Kick Enhancement", {
+        { "Kick Enhancement", "Drums & Percussion", {
             { 1, 32.0, -2.0, 1.0, 1, false },
             { 2, 62.0, 3.8, 1.2, 0, false },
             { 3, 340.0, -3.0, 1.5, 0, false },
             { 4, 3500.0, 2.5, 1.2, 0, false },
             { 5, 8500.0, 1.5, 0.9, 0, false }
         }},
-        { "Drum Punch", {
+        { "Drum Punch", "Drums & Percussion", {
             { 1, 40.0, -1.5, 1.0, 1, false },
             { 2, 85.0, 2.8, 1.0, 0, false },
             { 3, 450.0, -2.4, 1.4, 0, false },
             { 4, 2400.0, 2.2, 1.1, 0, false },
             { 5, 10000.0, 2.8, 0.8, 4, false }
         }},
-        { "Guitar Clarity", {
+        { "Guitar Clarity", "Guitars", {
             { 1, 85.0, -2.0, 1.0, 1, false },
             { 2, 220.0, 1.6, 1.1, 0, false },
             { 3, 550.0, -1.8, 1.4, 0, false },
             { 4, 2600.0, 2.7, 1.1, 0, false },
             { 5, 7800.0, 2.0, 0.9, 4, false }
         }},
-        { "Piano Enhancement", {
+        { "Piano Enhancement", "Keys & Synths", {
             { 1, 60.0, -1.5, 0.9, 1, false },
             { 2, 140.0, 1.6, 0.9, 3, false },
             { 3, 380.0, -1.6, 1.3, 0, false },
             { 4, 3400.0, 2.0, 1.0, 0, false },
             { 5, 9500.0, 2.4, 0.8, 4, false }
         }},
-        { "Mastering Balance", {
+        { "Mastering Balance", "Mix & Mastering", {
             { 1, 30.0, -1.5, 0.9, 1, false },
             { 2, 120.0, 1.0, 0.8, 3, false },
             { 3, 350.0, -0.9, 1.3, 0, false },
             { 4, 3000.0, 1.0, 1.0, 0, false },
             { 5, 12000.0, 1.4, 0.75, 4, false }
+        }},
+        { "Lead Vocal Air", "Vocals", {
+            { 1, 12000.0, 3.0f, 0.7f, 4, false },
+        }},
+        { "De-Ess Tame", "Vocals", {
+            { 1, 6800.0, -4.0f, 4.0f, 0, false },
+        }},
+        { "Snare Crack & Body", "Drums & Percussion", {
+            { 1, 100.0, 0.0f, 0.7f, 1, false },
+            { 2, 180.0, 3.0f, 1.4f, 0, false },
+            { 3, 500.0, -3.0f, 2.0f, 0, false },
+            { 4, 4200.0, 3.0f, 1.5f, 0, false },
+        }},
+        { "Hi-Hat Shimmer", "Drums & Percussion", {
+            { 1, 400.0, 0.0f, 0.7f, 1, false },
+            { 2, 10000.0, 3.0f, 0.7f, 4, false },
+        }},
+        { "Sub Bass Clean", "Bass", {
+            { 1, 25.0, 0.0f, 0.7f, 1, false },
+            { 2, 120.0, 0.0f, 0.7f, 2, false },
+        }},
+        { "Electric Bass Punchy", "Bass", {
+            { 1, 40.0, 0.0f, 0.7f, 1, false },
+            { 2, 90.0, 2.5f, 1.2f, 0, false },
+            { 3, 320.0, -3.0f, 1.7f, 0, false },
+            { 4, 1400.0, 2.0f, 1.5f, 0, false },
+        }},
+        { "Bass Definition", "Bass", {
+            { 1, 35.0, 0.0f, 0.7f, 1, false },
+            { 2, 110.0, 1.5f, 1.0f, 0, false },
+            { 3, 700.0, 2.0f, 1.2f, 0, false },
+            { 4, 2500.0, 1.5f, 1.0f, 0, false },
+        }},
+        { "Acoustic Guitar Natural", "Guitars", {
+            { 1, 90.0, 0.0f, 0.7f, 1, false },
+            { 2, 230.0, -2.5f, 2.0f, 0, false },
+            { 3, 10000.0, 2.0f, 0.7f, 4, false },
+        }},
+        { "Electric Guitar Rhythm", "Guitars", {
+            { 1, 100.0, 0.0f, 0.7f, 1, false },
+            { 2, 2500.0, 2.5f, 1.4f, 0, false },
+            { 3, 8500.0, 0.0f, 0.7f, 2, false },
+        }},
+        { "Synth Pad Wide", "Keys & Synths", {
+            { 1, 160.0, 0.0f, 0.7f, 1, false },
+            { 2, 8000.0, 0.0f, 0.7f, 2, false },
+        }},
+        { "Synth Lead Presence", "Keys & Synths", {
+            { 1, 120.0, 0.0f, 0.7f, 1, false },
+            { 2, 2200.0, 2.5f, 1.2f, 0, false },
+            { 3, 7500.0, 1.5f, 0.9f, 4, false },
+        }},
+        { "Gentle Mix Polish", "Mix & Mastering", {
+            { 1, 25.0, 0.0f, 0.7f, 1, false },
+            { 2, 75.0, 1.0f, 0.7f, 3, false },
+            { 3, 330.0, -1.0f, 1.7f, 0, false },
+            { 4, 13000.0, 1.5f, 0.7f, 4, false },
+        }},
+        { "Mix Bus Glue", "Mix & Mastering", {
+            { 1, 30.0, 0.0f, 0.7f, 1, false },
+            { 2, 100.0, 0.8f, 0.8f, 3, false },
+            { 3, 300.0, -0.8f, 1.5f, 0, false },
+            { 4, 10000.0, 1.0f, 0.7f, 4, false },
+        }},
+        { "Mastering Air", "Mix & Mastering", {
+            { 1, 35.0, 0.0f, 0.7f, 1, false },
+            { 2, 12000.0, 1.8f, 0.7f, 4, false },
+        }},
+        { "De-Mud", "Corrective & Utility", {
+            { 1, 300.0, -3.5f, 2.0f, 0, false },
+        }},
+        { "De-Box", "Corrective & Utility", {
+            { 1, 500.0, -3.0f, 2.5f, 0, false },
+        }},
+        { "De-Harsh", "Corrective & Utility", {
+            { 1, 3500.0, -3.0f, 3.0f, 0, false },
+        }},
+        { "Hum Notch 50 Hz", "Corrective & Utility", {
+            { 1, 50.0, -12.0f, 12.0f, 5, false },
+        }},
+        { "Hum Notch 60 Hz", "Corrective & Utility", {
+            { 1, 60.0, -12.0f, 12.0f, 5, false },
+        }},
+        { "Telephone Radio", "Creative & Special FX", {
+            { 1, 400.0, 0.0f, 1.0f, 1, false },
+            { 2, 3000.0, 0.0f, 1.0f, 2, false },
+            { 3, 1500.0, 4.0f, 1.5f, 0, false },
+        }},
+        { "Underwater Muffled", "Creative & Special FX", {
+            { 1, 500.0, 0.0f, 0.9f, 2, false },
+        }},
+        { "Vintage Warmth", "Creative & Special FX", {
+            { 1, 120.0, 1.5f, 0.8f, 3, false },
+            { 2, 450.0, -1.5f, 1.2f, 0, false },
+            { 3, 9000.0, -2.0f, 0.8f, 4, false },
+        }},
+        { "Reggae Bass Foundation", "Reggae", {
+            { 1, 35.0, 0.0f, 0.7f, 1, false },
+            { 2, 80.0, 3.0f, 1.0f, 0, false },
+            { 3, 250.0, -2.0f, 1.4f, 0, false },
+            { 4, 900.0, 1.5f, 1.0f, 0, false },
+        }},
+        { "Reggae Skank Guitar", "Reggae", {
+            { 1, 120.0, 0.0f, 0.7f, 1, false },
+            { 2, 1200.0, 1.5f, 1.0f, 0, false },
+            { 3, 3200.0, 2.5f, 1.2f, 0, false },
+            { 4, 8500.0, 1.0f, 0.8f, 4, false },
+        }},
+        { "Reggae Vocal Tone", "Reggae", {
+            { 1, 90.0, 0.0f, 0.7f, 1, false },
+            { 2, 280.0, -2.0f, 1.5f, 0, false },
+            { 3, 3500.0, 2.0f, 1.2f, 0, false },
+            { 4, 11000.0, 1.5f, 0.8f, 4, false },
+        }},
+        { "Reggae Drum & Mix", "Reggae", {
+            { 1, 35.0, 0.0f, 0.7f, 1, false },
+            { 2, 75.0, 2.0f, 1.0f, 0, false },
+            { 3, 400.0, -2.0f, 1.5f, 0, false },
+            { 4, 7000.0, 1.5f, 0.8f, 4, false },
+        }},
+        { "Gospel Praise & Dance", "Gospel – Dance & Worship", {
+            { 1, 35.0, 0.0f, 0.7f, 1, false },
+            { 2, 90.0, 2.0f, 1.0f, 0, false },
+            { 3, 350.0, -1.5f, 1.4f, 0, false },
+            { 4, 4000.0, 2.0f, 1.2f, 0, false },
+            { 5, 11000.0, 1.5f, 0.8f, 4, false },
+        }},
+        { "Gospel Worship Vocal", "Gospel – Dance & Worship", {
+            { 1, 85.0, 0.0f, 0.7f, 1, false },
+            { 2, 280.0, -2.0f, 1.5f, 0, false },
+            { 3, 3200.0, 2.5f, 1.2f, 0, false },
+            { 4, 12000.0, 2.0f, 0.7f, 4, false },
+        }},
+        { "Gospel Keys Presence", "Gospel – Dance & Worship", {
+            { 1, 75.0, 0.0f, 0.7f, 1, false },
+            { 2, 300.0, -1.5f, 1.4f, 0, false },
+            { 3, 2500.0, 2.0f, 1.0f, 0, false },
+            { 4, 9000.0, 1.5f, 0.8f, 4, false },
+        }},
+        { "Gospel Drum Energy", "Gospel – Dance & Worship", {
+            { 1, 35.0, 0.0f, 0.7f, 1, false },
+            { 2, 70.0, 2.5f, 1.0f, 0, false },
+            { 3, 420.0, -2.0f, 1.5f, 0, false },
+            { 4, 4500.0, 2.0f, 1.2f, 0, false },
+        }},
+        { "Gospel Worship Warmth", "Gospel – Dance & Worship", {
+            { 1, 100.0, 1.5f, 0.8f, 3, false },
+            { 2, 300.0, -1.5f, 1.3f, 0, false },
+            { 3, 8000.0, 1.0f, 0.8f, 4, false },
+        }},
+        { "Afrobeat Kick Punch", "Afrobeat", {
+            { 1, 30.0, 0.0f, 0.7f, 1, false },
+            { 2, 65.0, 3.5f, 1.2f, 0, false },
+            { 3, 350.0, -2.5f, 1.5f, 0, false },
+            { 4, 4000.0, 2.0f, 1.2f, 0, false },
+        }},
+        { "Afrobeat Rolling Bass", "Afrobeat", {
+            { 1, 35.0, 0.0f, 0.7f, 1, false },
+            { 2, 100.0, 2.5f, 1.0f, 0, false },
+            { 3, 300.0, -2.0f, 1.5f, 0, false },
+            { 4, 1200.0, 1.8f, 1.2f, 0, false },
+        }},
+        { "Afrobeat Percussion", "Afrobeat", {
+            { 1, 100.0, 0.0f, 0.7f, 1, false },
+            { 2, 2500.0, 2.0f, 1.2f, 0, false },
+            { 3, 6500.0, 2.0f, 1.0f, 0, false },
+            { 4, 11000.0, 1.5f, 0.8f, 4, false },
+        }},
+        { "Afrobeat Bright Guitars", "Afrobeat", {
+            { 1, 100.0, 0.0f, 0.7f, 1, false },
+            { 2, 350.0, -1.5f, 1.4f, 0, false },
+            { 3, 2800.0, 2.5f, 1.2f, 0, false },
+            { 4, 9500.0, 1.5f, 0.8f, 4, false },
+        }},
+        { "Afrobeat Vocal Clarity", "Afrobeat", {
+            { 1, 90.0, 0.0f, 0.7f, 1, false },
+            { 2, 300.0, -2.0f, 1.5f, 0, false },
+            { 3, 3800.0, 2.5f, 1.2f, 0, false },
+            { 4, 12000.0, 2.0f, 0.8f, 4, false },
         }}
     };
 
@@ -170,7 +341,7 @@ void PresetManager::buildFactoryPresets()
         auto state = createBaseState();
         for (const auto& b : s.bands)
             applyBandSnapshot(state, b.band, b.f, b.g, b.q, b.type, b.bypass, false);
-        factoryPresets.push_back({ juce::String(s.name), true, state });
+        factoryPresets.push_back({ juce::String(s.name), juce::String(s.category), true, state });
     }
 }
 

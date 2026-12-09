@@ -41,9 +41,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout PjesProEqAudioProcessor::cre
     };
 
     const double defaultFreqs[8]  = { 65.0, 250.0, 1000.0, 4200.0, 11000.0, 120.0, 2500.0, 8000.0 };
-    const float  defaultGains[8]  = { 2.5f, -2.0f,  1.5f,   3.0f,  -1.5f,   0.0f,  0.0f,   0.0f };
-    const float  defaultQs[8]     = { 0.9f,  1.2f,  1.0f,   1.1f,   0.8f,   1.0f,  1.0f,   1.0f };
-    const bool   defaultBypass[8] = { false, false, false,  false,  false,  true,  true,   true };
+    const float  defaultGains[8]  = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+    const float  defaultQs[8]     = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
+    const bool   defaultBypass[8] = { true, true, true, true, true, true, true, true };
 
     juce::NormalisableRange<float> freqRange(20.0f, 20000.0f, 0.1f);
     freqRange.setSkewForCentre(1000.0f);

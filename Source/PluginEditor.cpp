@@ -1,6 +1,7 @@
 #include "PluginEditor.h"
 #include <algorithm>
 #include <cmath>
+#include <functional>
 
 namespace
 {
@@ -177,6 +178,322 @@ void AnalogButtonLookAndFeel::drawButtonText(juce::Graphics& g, juce::TextButton
     g.drawFittedText(button.getButtonText(), textArea, juce::Justification::centred, 1);
 }
 
+
+class PresetBrowserComponent final : public juce::Component
+{
+public:
+    using PresetSelected = std::function<void(const juce::String&)>;
+
+    explicit PresetBrowserComponent(PresetManager& manager,
+                                    PresetSelected callback)
+        : presetManager(manager), onPresetSelected(std::move(callback))
+    {
+        setOpaque(false);
+
+        titleLabel.setText("PRESET LIBRARY", juce::dontSendNotification);
+        titleLabel.setColour(juce::Label::textColourId, juce::Colour(0xfff1f5f9));
+        titleLabel.setFont(juce::FontOptions(19.0f, juce::Font::bold));
+        addAndMakeVisible(titleLabel);
+
+        subtitleLabel.setText("Browse, search and load your sound presets",
+                              juce::dontSendNotification);
+        subtitleLabel.setColour(juce::Label::textColourId, juce::Colour(0xff94a3b8));
+        subtitleLabel.setFont(juce::FontOptions(11.0f));
+        addAndMakeVisible(subtitleLabel);
+
+        searchBox.setTextToShowWhenEmpty("Search presets...", juce::Colour(0xff64748b));
+        searchBox.setColour(juce::TextEditor::backgroundColourId, juce::Colour(0xff111827));
+        searchBox.setColour(juce::TextEditor::textColourId, juce::Colour(0xfff8fafc));
+        searchBox.setColour(juce::TextEditor::outlineColourId, juce::Colour(0xff334155));
+        searchBox.setColour(juce::TextEditor::focusedOutlineColourId, juce::Colour(0xff3b82f6));
+        searchBox.onTextChange = [this] { rebuildResults(); };
+        addAndMakeVisible(searchBox);
+
+        closeButton.setButtonText("X");
+        closeButton.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff263244));
+        closeButton.setColour(juce::TextButton::textColourOffId, juce::Colour(0xffe2e8f0));
+        closeButton.onClick = [this] { setVisible(false); };
+        addAndMakeVisible(closeButton);
+
+        factoryHeading.setText("FACTORY PRESETS", juce::dontSendNotification);
+        factoryHeading.setColour(juce::Label::textColourId, juce::Colour(0xff60a5fa));
+        factoryHeading.setFont(juce::FontOptions(11.0f, juce::Font::bold));
+        resultsContent.addAndMakeVisible(factoryHeading);
+
+        userHeading.setText("MY PRESETS", juce::dontSendNotification);
+        userHeading.setColour(juce::Label::textColourId, juce::Colour(0xff34d399));
+        userHeading.setFont(juce::FontOptions(11.0f, juce::Font::bold));
+        resultsContent.addAndMakeVisible(userHeading);
+
+        resultsViewport.setViewedComponent(&resultsContent, false);
+        resultsViewport.setScrollBarsShown(true, false);
+        resultsViewport.setColour(juce::ScrollBar::thumbColourId,
+                                  juce::Colour(0xff475569));
+        addAndMakeVisible(resultsViewport);
+
+        const juce::StringArray categories {
+            "All Presets",
+            "Vocals",
+            "Drums & Percussion",
+            "Bass",
+            "Guitars",
+            "Keys & Synths",
+            "Mix & Mastering",
+            "Corrective & Utility",
+            "Creative & Special FX",
+            "Reggae",
+            "Gospel – Dance & Worship",
+            "Afrobeat",
+            "User Presets"
+        };
+
+        for (const auto& category : categories)
+        {
+            auto button = std::make_unique<juce::TextButton>(category);
+            button->setClickingTogglesState(true);
+            button->setColour(juce::TextButton::buttonColourId,
+                              juce::Colour(0xff172131));
+            button->setColour(juce::TextButton::buttonOnColourId,
+                              juce::Colour(0xff1d4ed8));
+            button->setColour(juce::TextButton::textColourOffId,
+                              juce::Colour(0xffcbd5e1));
+            button->setColour(juce::TextButton::textColourOnId,
+                              juce::Colours::white);
+            button->onClick = [this, category]
+            {
+                selectedCategory = category;
+                updateCategoryButtons();
+                rebuildResults();
+            };
+
+            categoryContent.addAndMakeVisible(*button);
+            categoryButtons.push_back(std::move(button));
+        }
+
+        categoryViewport.setViewedComponent(&categoryContent, false);
+        categoryViewport.setScrollBarsShown(true, false);
+        categoryViewport.setColour(juce::ScrollBar::thumbColourId,
+                                   juce::Colour(0xff475569));
+        addAndMakeVisible(categoryViewport);
+
+        selectedCategory = "All Presets";
+        updateCategoryButtons();
+        rebuildResults();
+    }
+
+    void paint(juce::Graphics& g) override
+    {
+        g.fillAll(juce::Colour(0xc9000000));
+
+        const auto panel = getLocalBounds().reduced(
+            juce::jmax(18, getWidth() / 22),
+            juce::jmax(18, getHeight() / 18)).toFloat();
+
+        g.setColour(juce::Colour(0xff0b1220));
+        g.fillRoundedRectangle(panel, 12.0f);
+
+        g.setColour(juce::Colour(0xff334155));
+        g.drawRoundedRectangle(panel, 12.0f, 1.0f);
+
+        auto dividerX = panel.getX() + panel.getWidth() * 0.29f;
+        g.setColour(juce::Colour(0xff263449));
+        g.drawVerticalLine(juce::roundToInt(dividerX),
+                           panel.getY() + 86.0f,
+                           panel.getBottom() - 18.0f);
+    }
+
+    void resized() override
+    {
+        auto panel = getLocalBounds().reduced(
+            juce::jmax(18, getWidth() / 22),
+            juce::jmax(18, getHeight() / 18));
+
+        auto header = panel.removeFromTop(76);
+        titleLabel.setBounds(header.removeFromTop(30).withTrimmedRight(50));
+        subtitleLabel.setBounds(header.removeFromTop(22).withTrimmedRight(50));
+
+        closeButton.setBounds(panel.getRight() - 34,
+                              panel.getY() - 68, 30, 28);
+
+        auto content = panel.reduced(14, 10);
+        auto left = content.removeFromLeft(
+            juce::jmax(145, content.getWidth() * 29 / 100));
+        content.removeFromLeft(14);
+
+        categoryViewport.setBounds(left);
+
+        const int categoryHeight = 31;
+        int categoryY = 0;
+        const int categoryWidth = juce::jmax(100, left.getWidth() - 22);
+
+        for (auto& button : categoryButtons)
+        {
+            button->setBounds(0, categoryY,
+                              categoryWidth, categoryHeight);
+            categoryY += categoryHeight + 5;
+        }
+
+        categoryContent.setSize(categoryWidth, categoryY);
+
+        searchBox.setBounds(content.removeFromTop(34));
+        content.removeFromTop(10);
+        resultsViewport.setBounds(content);
+
+        layoutResultRows();
+    }
+
+private:
+    struct ResultRow
+    {
+        std::unique_ptr<juce::TextButton> button;
+        int y = 0;
+    };
+
+    PresetManager& presetManager;
+    PresetSelected onPresetSelected;
+
+    juce::Label titleLabel;
+    juce::Label subtitleLabel;
+    juce::TextEditor searchBox;
+    juce::TextButton closeButton;
+    juce::Component categoryContent;
+    juce::Viewport categoryViewport;
+    juce::Component resultsContent;
+    juce::Viewport resultsViewport;
+    juce::Label factoryHeading;
+    juce::Label userHeading;
+
+    std::vector<std::unique_ptr<juce::TextButton>> categoryButtons;
+    std::vector<ResultRow> resultRows;
+
+    juce::String selectedCategory = "All Presets";
+    int factoryHeadingY = 0;
+    int userHeadingY = -1;
+    int contentHeight = 0;
+
+    void updateCategoryButtons()
+    {
+        for (auto& button : categoryButtons)
+            button->setToggleState(button->getButtonText() == selectedCategory,
+                                   juce::dontSendNotification);
+    }
+
+    void clearResultRows()
+    {
+        for (auto& row : resultRows)
+            resultsContent.removeChildComponent(row.button.get());
+
+        resultRows.clear();
+    }
+
+    void addResultRow(const juce::String& name, int y)
+    {
+        ResultRow row;
+        row.y = y;
+        row.button = std::make_unique<juce::TextButton>(name);
+        row.button->setJustificationType(juce::Justification::centredLeft);
+        row.button->setColour(juce::TextButton::buttonColourId,
+                              juce::Colour(0xff172131));
+        row.button->setColour(juce::TextButton::buttonOnColourId,
+                              juce::Colour(0xff1e3a5f));
+        row.button->setColour(juce::TextButton::textColourOffId,
+                              juce::Colour(0xffe2e8f0));
+        row.button->setColour(juce::TextButton::textColourOnId,
+                              juce::Colours::white);
+
+        row.button->onClick = [this, name]
+        {
+            if (onPresetSelected)
+                onPresetSelected(name);
+
+            setVisible(false);
+        };
+
+        resultsContent.addAndMakeVisible(*row.button);
+        resultRows.push_back(std::move(row));
+    }
+
+    void rebuildResults()
+    {
+        clearResultRows();
+
+        const auto query = searchBox.getText().trim();
+        const bool showFactory = selectedCategory != "User Presets";
+        const bool showUsers = selectedCategory == "All Presets"
+                            || selectedCategory == "User Presets";
+
+        int y = 0;
+        factoryHeadingY = -1;
+        userHeadingY = -1;
+
+        if (showFactory)
+        {
+            factoryHeadingY = y;
+            y += 29;
+
+            for (const auto& preset : presetManager.getFactoryPresets())
+            {
+                const bool categoryMatches =
+                    selectedCategory == "All Presets"
+                    || preset.category == selectedCategory;
+
+                const bool searchMatches =
+                    query.isEmpty()
+                    || preset.name.containsIgnoreCase(query)
+                    || preset.category.containsIgnoreCase(query);
+
+                if (categoryMatches && searchMatches)
+                {
+                    addResultRow(preset.name, y);
+                    y += 36;
+                }
+            }
+        }
+
+        if (showUsers)
+        {
+            if (y > 0)
+                y += 12;
+
+            userHeadingY = y;
+            y += 29;
+
+            for (const auto& name : presetManager.getUserPresetNames())
+            {
+                if (query.isEmpty() || name.containsIgnoreCase(query))
+                {
+                    addResultRow(name, y);
+                    y += 36;
+                }
+            }
+        }
+
+        contentHeight = juce::jmax(y + 12, resultsViewport.getHeight());
+        layoutResultRows();
+    }
+
+    void layoutResultRows()
+    {
+        const int width = juce::jmax(100, resultsViewport.getWidth() - 18);
+
+        if (factoryHeadingY >= 0)
+            factoryHeading.setBounds(8, factoryHeadingY, width - 8, 24);
+
+        if (userHeadingY >= 0)
+            userHeading.setBounds(8, userHeadingY, width - 8, 24);
+
+        factoryHeading.setVisible(factoryHeadingY >= 0);
+        userHeading.setVisible(userHeadingY >= 0);
+
+        for (auto& row : resultRows)
+            row.button->setBounds(8, row.y, width - 8, 31);
+
+        resultsContent.setSize(width, juce::jmax(contentHeight,
+                                                 resultsViewport.getHeight()));
+    }
+};
+
+
 PjesProEqAudioProcessorEditor::PjesProEqAudioProcessorEditor(PjesProEqAudioProcessor& p)
     : AudioProcessorEditor(&p),
       audioProcessor(p)
@@ -198,37 +515,17 @@ PjesProEqAudioProcessorEditor::PjesProEqAudioProcessorEditor(PjesProEqAudioProce
     selectedBandIndex = 0;
     showInspectorCard = false;
 
-    addAndMakeVisible(presetBox);
-    rebuildPresetList();
-    presetBox.onChange = [this]()
-    {
-        const auto text = presetBox.getText();
-        if (text.isNotEmpty() && audioProcessor.presetManager.loadPresetByName(text))
-        {
-            selectedBandIndex = 0;
-
-            for (int i = 0; i < PjesProEqAudioProcessor::numBands; ++i)
-            {
-                const auto& bp = audioProcessor.bands[static_cast<size_t>(i)];
-
-                if (bp.bypass == nullptr || bp.bypass->load() <= 0.5f)
-                {
-                    selectedBandIndex = i;
-                    break;
-                }
-            }
-
-            draggedBandIndex = -1;
-            attachSelectedBandControls();
-            repaint();
-        }
-    };
-
     auto setupBtn = [this](juce::TextButton& btn, bool toggle = false)
     {
         btn.setClickingTogglesState(toggle);
         btn.setLookAndFeel(&analogButtonLnf);
         addAndMakeVisible(btn);
+    };
+
+    setupBtn(presetsButton);
+    presetsButton.onClick = [this]()
+    {
+        openPresetBrowser();
     };
 
     setupBtn(savePresetButton);
@@ -500,6 +797,7 @@ PjesProEqAudioProcessorEditor::PjesProEqAudioProcessorEditor(PjesProEqAudioProce
 PjesProEqAudioProcessorEditor::~PjesProEqAudioProcessorEditor()
 {
     setLookAndFeel(nullptr);
+    presetsButton.setLookAndFeel(nullptr);
     savePresetButton.setLookAndFeel(nullptr);
     resetFlatButton.setLookAndFeel(nullptr);
     slotAButton.setLookAndFeel(nullptr);
@@ -551,6 +849,44 @@ void PjesProEqAudioProcessorEditor::setPhaseMode(int modeIdx)
     if (auto* p = dynamic_cast<juce::AudioParameterChoice*>(audioProcessor.apvts.getParameter("phase_mode")))
         *p = phaseModeIndex;
     repaint();
+}
+
+void PjesProEqAudioProcessorEditor::openPresetBrowser()
+{
+    if (presetBrowser == nullptr)
+    {
+        presetBrowser = std::make_unique<PresetBrowserComponent>(
+            audioProcessor.presetManager,
+            [this](const juce::String& name)
+            {
+                if (audioProcessor.presetManager.loadPresetByName(name))
+                {
+                    selectedBandIndex = 0;
+
+                    for (int i = 0; i < PjesProEqAudioProcessor::numBands; ++i)
+                    {
+                        const auto& bp = audioProcessor.bands[static_cast<size_t>(i)];
+
+                        if (bp.bypass == nullptr || bp.bypass->load() <= 0.5f)
+                        {
+                            selectedBandIndex = i;
+                            break;
+                        }
+                    }
+
+                    draggedBandIndex = -1;
+                    attachSelectedBandControls();
+                    layoutInspectorCard();
+                    repaint();
+                }
+            });
+
+        addAndMakeVisible(*presetBrowser);
+    }
+
+    presetBrowser->setBounds(getLocalBounds());
+    presetBrowser->setVisible(true);
+    presetBrowser->toFront(true);
 }
 
 void PjesProEqAudioProcessorEditor::rebuildPresetList()
@@ -768,7 +1104,7 @@ void PjesProEqAudioProcessorEditor::resized()
                               .withTrimmedRight(S(104))
                               .reduced(0, S(5));
 
-    presetBox.setBounds(topRow.removeFromLeft(S(140)));
+    presetsButton.setBounds(topRow.removeFromLeft(S(76)));
     topRow.removeFromLeft(S(4));
 
     savePresetButton.setBounds(topRow.removeFromLeft(S(46)));
@@ -861,6 +1197,9 @@ void PjesProEqAudioProcessorEditor::resized()
     // Scale and settings controls in the header.
     sizeScaleComboBox.setBounds(getWidth() - S(260), S(4), S(122), S(20));
     settingsGearButton.setBounds(getWidth() - S(130), S(5), S(18), S(18));
+
+    if (presetBrowser != nullptr && presetBrowser->isVisible())
+        presetBrowser->setBounds(getLocalBounds());
 }
 
 void PjesProEqAudioProcessorEditor::timerCallback()
@@ -1958,6 +2297,9 @@ void PjesProEqAudioProcessorEditor::paint(juce::Graphics& g)
 
 void PjesProEqAudioProcessorEditor::paintOverChildren(juce::Graphics& g)
 {
+    if (presetBrowser != nullptr && presetBrowser->isVisible())
+        return;
+
     const auto Sf = [this](float value)
     {
         return value * uiScale;

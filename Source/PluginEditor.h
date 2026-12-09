@@ -42,6 +42,8 @@ private:
     float scale = 1.0f;
 };
 
+class PresetBrowserComponent;
+
 class PjesProEqAudioProcessorEditor : public juce::AudioProcessorEditor,
                                      public juce::Timer
 {
@@ -81,6 +83,8 @@ private:
     juce::Rectangle<int> bottomBarBounds;
 
     juce::ComboBox presetBox;
+    juce::TextButton presetsButton { "PRESETS" };
+    std::unique_ptr<PresetBrowserComponent> presetBrowser;
     juce::TextButton savePresetButton { "Save" };
     juce::TextButton resetFlatButton { "Flat" };
     juce::TextButton slotAButton { "A" };
@@ -183,6 +187,7 @@ private:
     std::array<float, DspEngine::numSpectrumBins> peakHoldSpectrum {};
 
     void rebuildPresetList();
+    void openPresetBrowser();
     void attachSelectedBandControls();
     void layoutInspectorCard();
     void setPhaseMode(int modeIdx);

@@ -8,6 +8,7 @@ public:
     struct PresetData
     {
         juce::String name;
+        juce::String category;
         bool isFactory = false;
         juce::ValueTree state;
     };
