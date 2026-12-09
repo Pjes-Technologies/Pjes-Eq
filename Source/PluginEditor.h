@@ -159,6 +159,7 @@ private:
 
     int selectedBandIndex = 0;
     int draggedBandIndex = -1;
+    bool graphParameterGestureActive = false;
     bool showInspectorCard = false;
     bool draggingInspectorCard = false;
     int cardChannelRouting = 0;

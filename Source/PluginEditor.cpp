@@ -330,8 +330,12 @@ PjesProEqAudioProcessorEditor::PjesProEqAudioProcessorEditor(PjesProEqAudioProce
     cardPowerButton.onClick = [this]()
     {
         const auto pfx = "band" + juce::String(selectedBandIndex + 1) + "_";
-        if (auto* pB = dynamic_cast<juce::AudioParameterBool*>(audioProcessor.apvts.getParameter(pfx + "bypass")))
-            *pB = !cardPowerButton.getToggleState();
+        if (auto* pB = audioProcessor.apvts.getParameter(pfx + "bypass"))
+        {
+            pB->beginChangeGesture();
+            pB->setValueNotifyingHost(cardPowerButton.getToggleState() ? 0.0f : 1.0f);
+            pB->endChangeGesture();
+        }
         repaint();
     };
 
@@ -339,8 +343,12 @@ PjesProEqAudioProcessorEditor::PjesProEqAudioProcessorEditor(PjesProEqAudioProce
     cardSoloButton.onClick = [this]()
     {
         const auto pfx = "band" + juce::String(selectedBandIndex + 1) + "_";
-        if (auto* pS = dynamic_cast<juce::AudioParameterBool*>(audioProcessor.apvts.getParameter(pfx + "solo")))
-            *pS = cardSoloButton.getToggleState();
+        if (auto* pS = audioProcessor.apvts.getParameter(pfx + "solo"))
+        {
+            pS->beginChangeGesture();
+            pS->setValueNotifyingHost(cardSoloButton.getToggleState() ? 1.0f : 0.0f);
+            pS->endChangeGesture();
+        }
         repaint();
     };
 
@@ -1038,8 +1046,12 @@ void PjesProEqAudioProcessorEditor::mouseDoubleClick(const juce::MouseEvent& e)
     if (hit >= 0)
     {
         const auto pfx = "band" + juce::String(hit + 1) + "_";
-        if (auto* pB = dynamic_cast<juce::AudioParameterBool*>(audioProcessor.apvts.getParameter(pfx + "bypass")))
-            *pB = true;
+        if (auto* pB = audioProcessor.apvts.getParameter(pfx + "bypass"))
+        {
+            pB->beginChangeGesture();
+            pB->setValueNotifyingHost(1.0f);
+            pB->endChangeGesture();
+        }
         if (hit == selectedBandIndex)
             cardPowerButton.setToggleState(false, juce::dontSendNotification);
         repaint();
@@ -1054,11 +1066,24 @@ void PjesProEqAudioProcessorEditor::mouseDoubleClick(const juce::MouseEvent& e)
     const auto pfx = "band" + juce::String(targetBand + 1) + "_";
 
     if (auto* pF = audioProcessor.apvts.getParameter(pfx + "freq"))
+    {
+        pF->beginChangeGesture();
         pF->setValueNotifyingHost(pF->convertTo0to1(static_cast<float>(newFreq)));
+        pF->endChangeGesture();
+    }
+
     if (auto* pG = audioProcessor.apvts.getParameter(pfx + "gain"))
+    {
+        pG->beginChangeGesture();
         pG->setValueNotifyingHost(pG->convertTo0to1(static_cast<float>(newGain)));
-    if (auto* pB = dynamic_cast<juce::AudioParameterBool*>(audioProcessor.apvts.getParameter(pfx + "bypass")))
-        *pB = false;
+        pG->endChangeGesture();
+    }
+    if (auto* pB = audioProcessor.apvts.getParameter(pfx + "bypass"))
+    {
+        pB->beginChangeGesture();
+        pB->setValueNotifyingHost(0.0f);
+        pB->endChangeGesture();
+    }
 
     attachSelectedBandControls();
     repaint();
@@ -1100,6 +1125,17 @@ void PjesProEqAudioProcessorEditor::mouseDrag(const juce::MouseEvent& e)
 
     const auto pfx = "band" + juce::String(draggedBandIndex + 1) + "_";
 
+    if (!graphParameterGestureActive)
+    {
+        if (auto* pF = audioProcessor.apvts.getParameter(pfx + "freq"))
+            pF->beginChangeGesture();
+
+        if (auto* pG = audioProcessor.apvts.getParameter(pfx + "gain"))
+            pG->beginChangeGesture();
+
+        graphParameterGestureActive = true;
+    }
+
     if (auto* pF = audioProcessor.apvts.getParameter(pfx + "freq"))
         pF->setValueNotifyingHost(pF->convertTo0to1(static_cast<float>(newFreq)));
 
@@ -1110,6 +1146,18 @@ void PjesProEqAudioProcessorEditor::mouseDrag(const juce::MouseEvent& e)
 
 void PjesProEqAudioProcessorEditor::mouseUp(const juce::MouseEvent&)
 {
+    if (graphParameterGestureActive && draggedBandIndex >= 0)
+    {
+        const auto pfx = "band" + juce::String(draggedBandIndex + 1) + "_";
+
+        if (auto* pF = audioProcessor.apvts.getParameter(pfx + "freq"))
+            pF->endChangeGesture();
+
+        if (auto* pG = audioProcessor.apvts.getParameter(pfx + "gain"))
+            pG->endChangeGesture();
+    }
+
+    graphParameterGestureActive = false;
     draggedBandIndex = -1;
     draggingInspectorCard = false;
 }
@@ -1128,7 +1176,9 @@ void PjesProEqAudioProcessorEditor::mouseWheelMove(const juce::MouseEvent& e, co
     {
         const float delta = wheel.deltaY * (e.mods.isShiftDown() ? 0.02f : 0.08f);
         const float next01 = juce::jlimit(0.0f, 1.0f, pQ->getValue() + delta);
+        pQ->beginChangeGesture();
         pQ->setValueNotifyingHost(next01);
+        pQ->endChangeGesture();
         repaint();
     }
 }
@@ -1138,9 +1188,11 @@ bool PjesProEqAudioProcessorEditor::keyPressed(const juce::KeyPress& key)
     if (key == juce::KeyPress::deleteKey || key == juce::KeyPress::backspaceKey)
     {
         const auto pfx = "band" + juce::String(selectedBandIndex + 1) + "_";
-        if (auto* pB = dynamic_cast<juce::AudioParameterBool*>(audioProcessor.apvts.getParameter(pfx + "bypass")))
+        if (auto* pB = audioProcessor.apvts.getParameter(pfx + "bypass"))
         {
-            *pB = true;
+            pB->beginChangeGesture();
+            pB->setValueNotifyingHost(1.0f);
+            pB->endChangeGesture();
             cardPowerButton.setToggleState(false, juce::dontSendNotification);
             repaint();
             return true;
